@@ -1012,8 +1012,8 @@ const AU = (() => {
   // bölge BOLUM.bolgeler'den (0,9 sn kararlılık). Mini oyunlar, yolculuk ve final olaylardan (src/BOLUM9.md) + V9 bayraklarından + KANAT/MEYVE/KOLYE.aktif.
   const bolum11 = () => typeof BOLUM_NO !== 'undefined' && BOLUM_NO === 11;
   const bolum12 = () => typeof BOLUM_NO !== 'undefined' && BOLUM_NO === 12;
-  const bolumOzelBeste = () => typeof BOLUM_NO !== 'undefined' && (BOLUM_NO === 12 || BOLUM_NO === 13 || BOLUM_NO === 14 || BOLUM_NO === 15 || BOLUM_NO === 16);   // 15: Yün Ülkesi (muzik15.js, MZ15)
-  const m12Besteci = () => typeof BOLUM_NO !== 'undefined' && BOLUM_NO === 16 ? window.MZ16 : typeof BOLUM_NO !== 'undefined' && BOLUM_NO === 15 ? (typeof MZ15 !== 'undefined' ? MZ15 : null) : typeof BOLUM_NO !== 'undefined' && BOLUM_NO === 14 ? (typeof MZ14 !== 'undefined' ? MZ14 : null) : typeof BOLUM_NO !== 'undefined' && BOLUM_NO === 13 ? (typeof MZ13 !== 'undefined' ? MZ13 : null) : (typeof MZ12 !== 'undefined' ? MZ12 : null);   // Bölüm 12: besteyi muzik12.js (MZ12) yazar, motor bu dosyanın
+  const bolumOzelBeste = () => typeof BOLUM_NO !== 'undefined' && (BOLUM_NO === 12 || BOLUM_NO === 14 || BOLUM_NO === 15 || BOLUM_NO === 16);   // 15: Yün Ülkesi (muzik15.js, MZ15)
+  const m12Besteci = () => typeof BOLUM_NO !== 'undefined' && BOLUM_NO === 16 ? window.MZ16 : typeof BOLUM_NO !== 'undefined' && BOLUM_NO === 15 ? (typeof MZ15 !== 'undefined' ? MZ15 : null) : typeof BOLUM_NO !== 'undefined' && BOLUM_NO === 14 ? (typeof MZ14 !== 'undefined' ? MZ14 : null) : (typeof MZ12 !== 'undefined' ? MZ12 : null);   // Bölüm 12: besteyi muzik12.js (MZ12) yazar, motor bu dosyanın
   let b9Deger = null;
   const bolum9 = () => { if (b9Deger === null) b9Deger = typeof BOLUM_NO !== 'undefined' ? BOLUM_NO === 9 : (typeof location !== 'undefined' && /[?&]bolum=9(&|$)/.test(location.search)); return b9Deger; };
   const E9_PROG = { giris9: 1, cayir9: 1, selale9: 1, adalar9: 1, meyve9: 1, kanat9: 1, kolye9: 1, yuva9: 1, binis9: 1, ejderFinal: 1 };

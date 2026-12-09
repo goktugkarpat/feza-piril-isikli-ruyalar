@@ -12,31 +12,28 @@ Korkutucu hiçbir şey, kaybetmek yoktur. Feza okuma bilmediği için her şey P
 ## Rüyalar
 
 1. **Işık Ormanı** — Işık çiçeklerini açıp tüylü Pofudukları uyandırırlar, ışık şarkısını söyleyip Işık Ağacı'nı yeniden parlatırlar.
-2. **Yıldız Gölü** — Göle düşen yıldızlar uyandırılır, göğe dönüp takımyıldızını çizer.
-3. **Bulut Ülkesi** — Renksiz Bulut Kuzucuklarına sarılıp gökkuşağını geri getirirler; zıplatan bulutlar ve Pırıl'ın sırtında uçuş.
-4. **İnci Denizi** — Su altında her yöne yüzülür: denizatları, ışıklı mercanlar, sevimli ahtapot ve vatozun sırtında yolculuk.
+2. **Bulut Ülkesi** — Renksiz Bulut Kuzucuklarına sarılıp gökkuşağını geri getirirler; zıplatan bulutlar ve Pırıl'ın sırtında uçuş.
+3. **İnci Denizi** — Su altında her yöne yüzülür: denizatları, ışıklı mercanlar, sevimli ahtapot ve vatozun sırtında yolculuk.
 
 | | |
 |---|---|
 | ![Işık Ormanı](ekran/isik_ormani.jpg) | ![İnci Denizi](ekran/inci_denizi.jpg) |
 
-5. **Uyuyan Yanardağ** — Işık bahçeleri canlanır, Anka yumurtası okşanarak uyanır, lav nehrinde kayıkla güvenli bir yolculuk yapılır.
-6. **Şenlik Kalesi** — Fenerler yakılır, midilliler uyandırılır, midilli sırtında halka kapılır, kale avlusunda şenlik olur.
-7. **Kuzey Işıkları** — Kar fenerleri, kardan adam, buzlu gölde kayma ve ren geyiğinin çektiği kızakla yolculuk.
-8. **Balkabağı Gecesi** — Kostüm seçme, kabak fenerleri, saklanan sevimli hayaletçikler, "Şeker mi şaka mı!" ve süpürgeyle uçuş.
-9. **Pırıl'ın Ejderha Vadisi** — Pırıl, Feza'yı evine götürür: ejderha yavruları, kuzen Fıstık'ın uçma dersi ve Büyükanne'nin sırtında uçuş.
-10. **Ay Işığı Şatosu** — Sevimli Vela ve ailesiyle şatonun ay ışığı aynalarla geri getirilir; sonunda Ay Balosu.
+4. **Uyuyan Yanardağ** — Işık bahçeleri canlanır, Anka yumurtası okşanarak uyanır, lav nehrinde kayıkla güvenli bir yolculuk yapılır.
+5. **Kuzey Işıkları** — Kar fenerleri, kardan adam, buzlu gölde kayma ve ren geyiğinin çektiği kızakla yolculuk.
+6. **Balkabağı Gecesi** — Kostüm seçme, kabak fenerleri, saklanan sevimli hayaletçikler, "Şeker mi şaka mı!" ve süpürgeyle uçuş.
+7. **Pırıl'ın Ejderha Vadisi** — Pırıl, Feza'yı evine götürür: ejderha yavruları, kuzen Fıstık'ın uçma dersi ve Büyükanne'nin sırtında uçuş.
+8. **Ay Işığı Şatosu** — Sevimli Vela ve ailesiyle şatonun ay ışığı aynalarla geri getirilir; sonunda Ay Balosu.
 
 | | |
 |---|---|
 | ![Kuzey Işıkları](ekran/kuzey_isiklari.jpg) | ![Ay Işığı Şatosu](ekran/ay_isigi_satosu.jpg) |
 
-11. **Annemle Sabancı'da Bir Gün** — Feza, annesi ve Pırıl kampüste sabahtan gün batımına gezer: scooter, uçurtma, fıskiyeler,
+9. **Annemle Sabancı'da Bir Gün** — Feza, annesi ve Pırıl kampüste sabahtan gün batımına gezer: scooter, uçurtma, fıskiyeler,
     kaplumbağalar, gölette kayık ve tepede piknik.
-12. **İpek Göğü** — Feza, annesi ve Pırıl ay ışıklı gök bahçelerinde ışık köklerini büyütür, bulutlarda zıplar, yaşayan bir yaprakla uçar.
-13. **Annemle Yıldız Yolculuğu** — Feza ile annesi Ay, Mars, Jüpiter ve Uranüs'ü keşfeder; yolculuk Feza'nın yatağına dönüşle biter.
-14. **Babaannemin Yün Ülkesi** — Feza, Babaanne ve halasının köpeği Bilbo yünden bir ülkede gezer: yumağı itip köprü örer, kuzuları okşar, Bilbo'yla yumak oynar, Babaanne Feza'ya yelek örer, kurdeleden kayıp bere balonla uçarlar; rüya battaniyenin altında sarılarak biter.
-15. **Babaannemin Mutfağı** — Birlikte köfte yuvarlayın, hamuru açıp pişilere şekil verin ve terasta kahvaltı sofrasını kurun. En yeni rüya rafın başındadır.
+10. **Annemle Yıldız Yolculuğu** — Feza ile annesi Ay, Mars, Jüpiter ve Uranüs'ü keşfeder; yolculuk Feza'nın yatağına dönüşle biter.
+11. **Babaannemin Yün Ülkesi** — Feza, Babaanne ve halasının köpeği Bilbo yünden bir ülkede gezer: yumağı itip köprü örer, kuzuları okşar, Bilbo'yla yumak oynar, Babaanne Feza'ya yelek örer, kurdeleden kayıp bere balonla uçarlar; rüya battaniyenin altında sarılarak biter.
+12. **Babaannemin Mutfağı** — Birlikte köfte yuvarlayın, hamuru açıp pişilere şekil verin ve terasta kahvaltı sofrasını kurun. En yeni rüya rafın başındadır.
 
 ![Annemle Yıldız Yolculuğu: Ay'da](ekran/yildiz_yolculugu.jpg)
 
@@ -64,13 +61,13 @@ Korkutucu hiçbir şey, kaybetmek yoktur. Feza okuma bilmediği için her şey P
 - **Rüyalara dönüş:** sağ üstteki ev simgesine basılı tut. Kısa dokunmak çıkış yapmaz.
 - **Klavye (ebeveyn için):** oklar / A–D yürür, Boşluk / W / ↑ zıplar.
 - **Pırıl’a yol sor:** Yürürken Pırıl’a kısa dokun. Yakında bir hedef varsa ona doğru ışıklar gönderir.
-- **Yol üstünde oyna:** Mantarları çal, gölde taş sektir, kâğıt uçurtmayı havalandır veya balkabağı tiyatrosundaki kuklalardan birini seç. Bu küçük oyunlar isteğe bağlıdır ve tekrarlanabilir.
-- **Sabah melodisi:** Bölüm bitince karttaki yıldızlara dokunarak üç nota çal. İpek Göğü’nde aynı işi kurdele yapar. Melodi tamamlanınca oynadığın rüyanın küçük resmi belirir. Yatak düğmesi kavanozlara döner.
+- **Yol üstünde oyna:** Mantarları çal, kâğıt uçurtmayı havalandır veya balkabağı tiyatrosundaki kuklalardan birini seç. Bu küçük oyunlar isteğe bağlıdır ve tekrarlanabilir.
+- **Sabah melodisi:** Bölüm bitince karttaki yıldızlara dokunarak üç nota çal. Melodi tamamlanınca oynadığın rüyanın küçük resmi belirir. Yatak düğmesi kavanozlara döner.
 
 ## Ebeveyn için notlar
 
 - **Sessiz açmak:** adresin sonuna `?sessiz` ekle. Altyazı için `?altyazi`.
-- **Doğrudan bir rüya açmak:** `?bolum=1` … `?bolum=9` veya `?bolum=11` … `?bolum=16`. Açılışı da atlamak için `?sessiz&atla&bolum=5`.
+- **Doğrudan bir rüya açmak:** `?bolum=N` kullan. Açık rüyaların numaraları 1, 3, 4, 5, 7, 8, 9, 11, 12, 14, 15 ve 16. Açılışı da atlamak için `?sessiz&atla&bolum=5`.
 - **Kayıtları sıfırlamak:** rüya seçim ekranında sol üst köşeye 3 saniye basılı tut.
 - Bütün rüyalar baştan açıktır, kilit yoktur. Bitirilen rüyalar cihazda saklanır.
 - **Ses:** anlatım doğal bir Türkçe kadın sesiyle önceden kaydedildi.

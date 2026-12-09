@@ -8,7 +8,7 @@
    Feza BOLUM.gollar[1]'in yakınında) p_karanlik2 / p_nilufer2 çalınır; geçerlilik/ömür kuralları asıl anahtarınkiyle aynı.
    Ses AU'nun WebAudio bağlamından çalar (müzik konuşma boyunca kısılır); sesler.js yüklü değilse ya da ?sessiz
    ise yalnız altyazı + olay (kayıt süresiyle) çalışır.
-   Bölüm 2/3 tetikleyicileri öneksiz olur ('y_gol' → p_y_gol, 'b_zip' → p_b_zip); Bölüm 3'te a_finalN / a_y_finalN → a_b_finalN.
+   Bölüm tetikleyicileri öneksiz olur ('b_zip' → p_b_zip); Bölüm 3'te a_finalN → a_b_finalN.
    Uzun sessizlikte (≥50 sn) Pırıl ara sıra küçük dostça bir söz söyler (p_dost*; oturumda en çok 3). Ayrıntı: src/BOLUM3.md › SES notları.
    Bölüm 8 komşuları (şeker sokağı, Cadı Nine) kendi önekleriyle konuşur (kd_ kabak dede · in_ iskelet nine · ck_ cadı kız · kk_ kara kedi ·
    ht_ hayalet teyze · k2_ kabak ikizler · cn_ Cadı Nine · kb_ canlanan yüz kabağı; gen_voice.py STYLE her birine ayrı, doğal bir ton verir); OLAY 'konusma' kim:'k'.
@@ -76,24 +76,7 @@ const SES = (() => {
     "a_final1": "Feza ile Pırıl, Işık Ağacı'nı yeniden parlatmışlar. Bütün orman ışıl ışıl olmuş, Pofuduklar sevinçle dans etmiş.",
     "a_final2": "Sabah olunca, Feza yatağında gözlerini açmış. Pırıl da ona, tatlı tatlı göz kırpmış.",
     "a_final3": "Ve her gece, yeni bir macera onları bekliyordu...",
-    "p_gecis": "Işık Ağacı yandı! Yıldızlar göle düşmüş. Hadi gidelim!",
-    "a_y_final1": "Bütün yıldızlar yerine dönmüş. Orman da gökyüzü de ışıl ışıl olmuş, Pofuduklar sevinçle dans etmiş.",
-    "a_y_final2": "Feza bütün gece yıldız toplamış. Sabah yatağında uyanmış, Pırıl da ona göz kırpmış.",
-    "a_y_final3": "Ve gökyüzündeki yıldızlar, her gece onları bekleyecekmiş...",
-    "p_y_giris": "Burası Yıldız Gölü. Sönük yıldızları bulup uyandıralım.",
-    "p_y_gol": "Bak, yıldız taşları! Üstlerine bas, yolu açılıyor.",
-    "p_y_yildiz": "Yıldız uyanıyor! Bak, göğe çıkıyor.",
-    "p_y_yildiz2": "Gökyüzü yıldızla doluyor. Çok güzel!",
-    "p_y_pofuduk": "Bu Pofuduklar da uyuyor. Üstlerine zıpla, ışıklarını uyandır!",
-    "p_y_hayvan": "Vay, Yıldız Kaplumbağası! Sırtındaki yıldızları yakarsak uyanacak. Hadi, hepsine dokun!",
-    "p_y_hayvan_uyan": "Günaydın, Yıldız Kaplumbağası! Hadi, hep birlikte göğe!",
-    "p_y_bitti": "Bütün yıldızlar yerinde! Orman da gökyüzü de ışık içinde.",
     "p_secim": "Bu gece nereye gidelim?",
-    "p_y_uyku": "Bu gece yıldızlara gidiyoruz!",
-    "p_takim1": "Yıldızları birleştirelim!",
-    "p_takim2": "Beni izle.",
-    "p_takim3": "Çok güzel! Gökyüzüne yeni bir resim çizdin.",
-    "p_y_sarki": "Bu Pofuduk yıldız şarkısı istiyor. Beni dinle, sonra sen çal!",
     "p_b_uyku": "Bu gece bulutlara gidiyoruz!",
     "p_b_giris": "Gökkuşağı kaybolmuş! Bulut Kuzucukları renklerini kaybetmiş. Hadi, onları bulalım!",
     "p_b_zip": "Bu bulut zıp zıp! Üstüne zıpla, seni yukarı atsın!",
@@ -119,7 +102,6 @@ const SES = (() => {
     "p_dost2": "Ben hep yanındayım, Feza.",
     "p_dost3": "Hadi, maceraya devam!",
     "p_dost_orman": "Duydun mu? Orman bize şarkı söylüyor.",
-    "p_dost_yildiz": "Yıldızlar bize göz kırpıyor!",
     "p_dost_bulut": "Bulutlar pamuk gibi yumuşacık!",
     "p_i_uyku": "Bu gece İnci Denizi’ne gidiyoruz!",
     "p_i_giris": "Burası İnci Denizi! Minik dostlarımıza yardım edip Büyük İnci’yi uyandıralım.",
@@ -155,21 +137,6 @@ const SES = (() => {
     "a_v_final1": "Feza ile Pırıl, Anka'yı uyandırmış; lav nehrinde onunla birlikte yol almışlar. Kor Çiçeği açılınca, bütün yanardağ bir ışık bahçesine dönüşmüş.",
     "a_v_final2": "Sabah Feza, sıcacık yatağında gözlerini açmış. Gün ışığı, yorganına altın desenler çizmiş. Pırıl da ona tatlı tatlı göz kırpmış.",
     "a_v_final3": "Ve Anka'nın sıcacık ışığı, Feza'nın rüyalarında hep parlayacakmış.",
-    "p_f_uyku": "Bu gece, Şenlik Kalesi'ne gidiyoruz!",
-    "p_f_giris": "Kasabanın fenerleri sönmüş, Feza. Hadi, fenerleri yakalım; şenliği birlikte uyandıralım!",
-    "p_f_fener": "Fener yandı! Işığı bütün sokağa yayıldı. Öbür fenerlerin de yanından geçelim!",
-    "p_f_fener2": "Kasaba ışıl ışıl olmaya başladı! Fenerler ne güzel parlıyor.",
-    "p_f_midilli": "Bak, bir midilli uyuyor! Üstüne zıpla, onu uyandıralım.",
-    "p_f_midilli_uyan": "Günaydın, midilli! Yelesi ışıl ışıl oldu. Üstüne zıpla, seni yukarı sıçratsın!",
-    "p_f_halka_giris": "Işıklı midilliye binelim! Parlayan halkaları görünce ekrana dokun, midilli zıplasın!",
-    "p_f_halka": "Çok güzel gidiyoruz! Halkaları toplamaya devam!",
-    "p_f_halka_bitti": "Yaşasın, bütün halkaları topladık! Midilli bizi kalenin önüne getirdi.",
-    "p_f_kopru": "Bak, kalenin köprüsü indi! Hadi, avluya gidelim. Şenlik bizi bekliyor.",
-    "p_f_final": "Şenlik başladı! Bak, bütün dostlarımız da gelmiş!",
-    "p_dost_senlik": "Bu kasaba ne kadar tatlı! Seninle şenliğe gitmek çok güzel.",
-    "a_f_final1": "Feza ile Pırıl, kasabanın fenerlerini yakmışlar, uyuyan midillileri uyandırmışlar. Kalenin avlusunda, rengârenk bir şenlik başlamış.",
-    "a_f_final2": "Sabah Feza, yatağında gözlerini açmış. Güneş, odasına fener gibi altın ışıklar saçmış. Pırıl da ona tatlı tatlı göz kırpmış.",
-    "a_f_final3": "Ve rüyalardaki bütün dostlar, Feza'yı her gece sevgiyle bekliyormuş.",
     "p_k_uyku": "Bu gece, karlı ormana, Kuzey Işıkları'na gidiyoruz!",
     "p_k_giris": "Gökyüzündeki kuzey ışıkları sönmüş, Feza. Kar fenerlerini yakalım; ışıkları birlikte geri getirelim!",
     "p_k_fener": "Fener yandı! Bak, gökyüzünde renkli bir ışık belirdi. Öbür fenerlerin de yanından geçelim!",
@@ -423,22 +390,6 @@ const SES = (() => {
     "p_q_aferin": "Harika gidiyorsun Feza!",
     "a_q_final1": "Feza annesine sımsıkı sarıldı. Birlikte geçirdikleri bu güzel günü hep hatırlayacaktı.",
     "p_q_sabah": "Günaydın Feza! Annenle ne güzel bir gün geçirdik.",
-    "a_ip_giris1": "Feza o gece, annesiyle birlikte ay ışığındaki gök bahçelerine gitmiş.",
-    "a_ip_giris2": "Pırıl, köklerin arasında ışıl ışıl bir yol bulmuş.",
-    "p_ip_giris": "Feza! Şu ışıklı tomurcuğa dokun. Bakalım içinden ne çıkacak!",
-    "p_ip_kopru": "Işığı yavaşça çek. Annen de sana yardım ediyor!",
-    "p_ip_koprubitti": "Bak, kökler birleşti! Artık birlikte yürüyebiliriz!",
-    "p_ip_minder": "Bu bulutlar yumuşacık! Üstlerine zıplayınca ışık tohumları çıkıyor!",
-    "p_ip_kelebek": "Parmağınla havaya bir yol çiz. Bak, çizdiğin yerde yapraklar büyüyor!",
-    "p_ip_perde": "Şu ışık tülünü okşa. Arkasındaki bahçe uyanacak!",
-    "p_ip_binis": "Bu kocaman yaprağa birlikte binin! Parmağınla yol göster, ben önden geliyorum.",
-    "p_ip_final": "Şimdi ışıklarımızı birleştirelim. Annenle birlikte gökyüzünü uyandıracaksın!",
-    "p_ip_gok": "Bak Feza! Gökyüzü rengârenk bir bahçe oldu!",
-    "p_ip_yardim": "İşte burası! Şu parlayan tomurcuğa dokunabilirsin.",
-    "a_ip_final1": "Feza ile annesi, o gece gökyüzünü birlikte uyandırmışlar.",
-    "a_ip_final2": "Sabah, yastığının yanında ışık saçan küçücük bir filiz varmış.",
-    "a_ip_final3": "Ve her gece, yeni bir macera onları bekliyordu...",
-    "p_ip_uyku": "Bu gece, annenle yaşayan gök bahçelerine gidiyoruz!",
     "p_uz_uyku": "Bu gece, annenle yıldızların arasına gidiyoruz!",
     "p_uz_giris": "Bak Feza, minicik bir kuyruklu yıldız! Ailesini arıyor. Işık pusulası da sönmüş.",
     "p_uz_amac": "Ay, Mars, Jüpiter ve Uranüs! Her yerde birlikte oynayıp pusulasını parlatacağız.",
@@ -490,10 +441,6 @@ const SES = (() => {
     "a_uz_final3": "Ve annesiyle çıktığı bu yolculuk, kalbinde küçük bir yıldız gibi parlamış.",
     "p_uz_sabah": "Günaydın Feza! Annenle yıldızlara kadar gittik!",
     "p_q_ekmek": "Kayıkta ekmek sepeti var! Sepete ya da suya dokun, sazanlara küçük parçalar atalım.",
-    "p_ip_oyuncak_yuva": "Minik yaprak dostları yuvalarına götür. Yuva sana rengârenk bir yol açsın!",
-    "p_ip_oyuncak_yagmur": "Şu yumuşacık bulutu çiçeklerin üstüne götür. Yağmur yağsın, çiçekler açılsın!",
-    "p_ip_oyuncak_muzik": "Mantarların şapkalarına dokun. Her biri başka bir sesle şarkına katılsın!",
-    "p_ip_oyuncak_top": "Bulut topunu çiçeklerin üstüne doğru it. Top değince çiçekler uyansın!",
     "p_yn_uyku": "Bu gece Babaannenin yün ülkesine gidiyoruz!",
     "a_yn_giris1": "Babaanne, Feza'nın yatağının yanında örgü örüyormuş.",
     "a_yn_giris2": "Derken yumak yere düşmüş, Bilbo kapıp kaçmış!",
@@ -572,8 +519,8 @@ const SES = (() => {
 
   const sesSaat = () => performance.now() / 1000;
   const ovguMu = k => /^p_aferin/.test(k);
-  const SES_SAHNE = {    p_uyan: 1, p_gecis: 1, p_y_giris: 1, p_y_bitti: 1, p_secim: 1, p_y_uyku: 1, p_b_uyku: 1, p_b_giris: 1, p_b_bitti: 1, p_i_uyku: 1, p_i_giris: 1, p_i_yuz: 1, p_i_bitti: 1, p_i_inci_uyan: 1, p_i_dostlar: 1, p_i_deniz_uyandi: 1, p_f_uyku: 1, p_f_giris: 1, p_f_final: 1, p_k_uyku: 1, p_k_giris: 1, p_k_final: 1, p_c_uyku: 1, p_c_giris: 1, p_c_final: 1, p_e_uyku: 1, p_e_giris: 1, p_e_final: 1, p_s_uyku: 1, p_s_giris: 1, p_s_final: 1 };   // sahne cümleleri: öncelik 3, ağaç yandı/oyun bitti diye atılmaz
-  const anlatici = k => k.startsWith('a_') || k === 'p_ip_uyku' || k === 'p_ip_giris' || k === 'p_v_uyku' || k === 'p_v_giris' || !!SES_SAHNE[k];
+  const SES_SAHNE = {    p_uyan: 1, p_secim: 1, p_b_uyku: 1, p_b_giris: 1, p_b_bitti: 1, p_i_uyku: 1, p_i_giris: 1, p_i_yuz: 1, p_i_bitti: 1, p_i_inci_uyan: 1, p_i_dostlar: 1, p_i_deniz_uyandi: 1, p_k_uyku: 1, p_k_giris: 1, p_k_final: 1, p_c_uyku: 1, p_c_giris: 1, p_c_final: 1, p_e_uyku: 1, p_e_giris: 1, p_e_final: 1, p_s_uyku: 1, p_s_giris: 1, p_s_final: 1 };   // sahne cümleleri: öncelik 3, ağaç yandı/oyun bitti diye atılmaz
+  const anlatici = k => k.startsWith('a_') || k === 'p_v_uyku' || k === 'p_v_giris' || !!SES_SAHNE[k];
   const ses8Komsu = k => /^(kd|in|ck|kk|ht|k2|cn|kb)_/.test(k);   // Bölüm 8 komşu sesleri (Pırıl değil: onun ağzı oynamaz)
   const ses9Aile = k => /^(bn|ea|eb|fs)_/.test(k);   // Bölüm 9: Pırıl'ın ailesi ve Fıstık (Pırıl değil)
   const ses11Aile = k => /^(vk|vd|vn|vb)_/.test(k);   // Bölüm 11: vampir ailesi (Vela, Dede, Nine, Pıtır; Pırıl değil)
@@ -586,15 +533,11 @@ const SES = (() => {
     if (anlatici(k)) return { oncelik: 3, acil: 0, omur: 1e9, konu: null };
     if (/^(p|an)_uz_/.test(k)) return { oncelik: 2, acil: 1, omur: 18, konu: null };
     if (/^p_yn_/.test(k)) return { oncelik: 2, acil: 1, omur: 14, konu: null };   // B15 Yün Ülkesi: durak talimatı/yardım/sevinç
-    if (k === 'p_q_ekmek' || /^p_ip_oyuncak_/.test(k)) return { oncelik: 2, acil: 1, omur: 14, konu: null };
+    if (k === 'p_q_ekmek') return { oncelik: 2, acil: 1, omur: 14, konu: null };
     if (ovguMu(k)) return { oncelik: 0, acil: 0, omur: 1.5, konu: null };
     if (k === 'p_yol') return { oncelik: 1, acil: 0, omur: 3, konu: null };
     if (k === 'p_v_mini_yardim' || k === 'p_v_anka_kanat') return { oncelik: 2, acil: 1, omur: 8, konu: null };
     if (k === 'p_v_kristal_son' || k === 'p_v_sal_son' || k === 'p_v_bahce') return { oncelik: 2, acil: 1, omur: 8, konu: null };
-    // Bölüm 6 (Şenlik Kalesi) olay tepkileri ve talimatları
-    if (k === 'p_f_halka_giris') return { oncelik: 2, acil: 1, omur: 12, konu: null };
-    if (k === 'p_f_midilli') return { oncelik: 2, acil: 1, omur: 10, konu: null };
-    if (/^p_f_(fener2?|midilli_uyan|halka|halka_bitti|kopru)$/.test(k)) return { oncelik: 2, acil: 1, omur: 8, konu: null };
     // Bölüm 7 (Kuzey Işıkları) olay tepkileri ve talimatları
     if (k === 'p_k_kizak_giris' || k === 'p_k_kardan_giris' || k === 'p_k_kardan_top') return { oncelik: 2, acil: 1, omur: 12, konu: null };
     if (k === 'p_k_yavru' || k === 'p_k_geyik') return { oncelik: 2, acil: 1, omur: 10, konu: null };
@@ -634,11 +577,6 @@ const SES = (() => {
     if (k === 'p_nilufer') return { oncelik: 2, acil: 1, omur: 12, konu: 'gol' };
     if (k === 'p_karanlik') return { oncelik: 2, acil: 1, omur: 15, konu: 'gol' };
     if (k === 'p_sarki1' || k === 'p_sarki2' || k === 'p_sarki3') return { oncelik: 2, acil: 1, omur: 12, konu: null };   // şarkı etkinliği (sarki.js; oturumda yalnız ilk başlangıçta / ilk başarıda)
-    if (k === 'p_takim1' || k === 'p_takim2') return { oncelik: 2, acil: 1, omur: 12, konu: null };
-    if (k === 'p_takim3') return { oncelik: 2, acil: 1, omur: 8, konu: null };
-    if (k === 'p_y_hayvan_uyan' || k === 'p_y_yildiz') return { oncelik: 2, acil: 1, omur: 8, konu: null };   // Bölüm 2 olay tepkileri
-    if (k === 'p_y_yildiz2') return { oncelik: 2, acil: 1, omur: 6, konu: null };
-    if (k === 'p_y_sarki') return { oncelik: 2, acil: 1, omur: 12, konu: null };
     if (k === 'p_cicek_ilk' || k === 'p_uyandi' || k === 'p_tohum') return { oncelik: 2, acil: 1, omur: 5, konu: null };
     // Bölüm 3
     if (k === 'p_b_kuzu_ilk') return { oncelik: 2, acil: 1, omur: 6, konu: null };
@@ -692,11 +630,11 @@ const SES = (() => {
   const sesBuyuk = () => { if (sesBuyukO === undefined) sesBuyukO = gN().find(n => n.tip === 'buyukPofuduk') || null; return sesBuyukO; };
   const sesBuyukAsama = () => { const b = sesBuyuk(); return Math.max(sesAsama, b && b.uyandi ? 3 : 0, (b && b.pf && b.pf.asama) || 0); };
   let sesZipladi = false; OLAY.on('ziplama', () => { sesZipladi = true; });
-  const agacYandi = () => (typeof BOLUM_NO !== 'undefined' && BOLUM_NO === 2) ? false : !!(typeof TREE !== 'undefined' && TREE && TREE.done);
-  const SES_MINI_ALAN = { p_sarki1: 'sk', p_sarki2: 'sk', p_takim1: 'tk', p_takim2: 'tk', p_b_sekil1: 'skl', p_b_sekil2: 'skl' };
+  const agacYandi = () => !!(typeof TREE !== 'undefined' && TREE && TREE.done);
+  const SES_MINI_ALAN = { p_sarki1: 'sk', p_sarki2: 'sk', p_b_sekil1: 'skl', p_b_sekil2: 'skl' };
   function sesMiniNesne(k) {
     const alan = SES_MINI_ALAN[k];
-    const aktif = alan === 'sk' ? (typeof skAktif !== 'undefined' && skAktif) : alan === 'tk' ? (typeof tkAkt !== 'undefined' && tkAkt) : (typeof SKL !== 'undefined' && SKL.akt);
+    const aktif = alan === 'sk' ? (typeof skAktif !== 'undefined' && skAktif) : (typeof SKL !== 'undefined' && SKL.akt);
     if (aktif && aktif[alan]) return aktif;
     const p = gP(); let en = null, uzak = Infinity;
     for (const o of gN()) if (o[alan]) { const d = p ? Math.abs(o.x - p.x) : 0; if (d < uzak) { en = o; uzak = d; } }
@@ -708,31 +646,13 @@ const SES = (() => {
   }
   // her talimatın "hâlâ yerinde mi?" koşulu (çalma anında bakılır)
   const KOSUL = {
-    // B13: sıra beklerken konusu biten ya da geride kalan talimatlar söylenmez.
-    p_ip_kopru: s => !!(window.IP13SES && IP13SES.gecerli(s.k, s.o)),
-    p_ip_koprubitti: s => !!(window.IP13SES && IP13SES.gecerli(s.k, s.o)),
-    p_ip_minder: s => !!(window.IP13SES && IP13SES.gecerli(s.k, s.o)),
-    p_ip_kelebek: s => !!(window.IP13SES && IP13SES.gecerli(s.k, s.o)),
-    p_ip_perde: s => !!(window.IP13SES && IP13SES.gecerli(s.k, s.o)),
-    p_ip_yardim: s => !!(window.IP13SES && IP13SES.gecerli(s.k, s.o)),
-    p_ip_binis: s => !!(window.IP13SES && IP13SES.gecerli(s.k, s.o)),
-    p_ip_final: s => !!(window.IP13SES && IP13SES.gecerli(s.k, s.o)),
-    p_ip_gok: s => !!(window.IP13SES && IP13SES.gecerli(s.k, s.o)),
 
     p_sarki1: sesMiniSuruyor, p_sarki2: sesMiniSuruyor,
-    p_takim1: sesMiniSuruyor, p_takim2: sesMiniSuruyor,
     p_v_mini: () => (typeof V5 === 'undefined' || !V5.mini) && (typeof KR5 === 'undefined' || !KR5.o || !KR5.o.kr5 || /^(wait|arrive|egg)$/.test(KR5.o.kr5.phase)),
     p_v_mini_yardim: () => typeof KR5 !== 'undefined' && !!KR5.aktif && !!KR5.o.kr5 && KR5.o.kr5.phase === 'egg',
     p_v_anka_kanat: () => typeof KR5 !== 'undefined' && !!KR5.aktif && !!KR5.o.kr5 && KR5.o.kr5.phase === 'trace' && KR5.o.kr5.traceN < 5,
     p_v_sal: () => typeof V5 === 'undefined' || !V5.sal,
     p_v_kalp: () => typeof V5 === 'undefined' || !V5.final,
-    // Bölüm 6: talimatlar konusu bitince söylenmez
-    p_f_midilli: () => !(typeof SAYAC !== 'undefined' && SAYAC.midilli > 0),
-    p_f_halka_giris: () => typeof V6 === 'undefined' || !V6.mini,
-    p_f_halka: () => typeof V6 === 'undefined' || (!V6.mini && !!(gP() && gP().ucus)),
-    p_f_kopru: () => typeof V6 === 'undefined' || !V6.final,
-    p_f_fener2: () => typeof V6 === 'undefined' || !V6.final,
-    p_dost_senlik: () => sesDostUygun(),
     // Bölüm 7: talimatlar konusu bitince söylenmez
     p_k_yavru: () => !(typeof SAYAC !== 'undefined' && SAYAC.yavru > 0),
     p_k_geyik: () => typeof V7 === 'undefined' || !V7.final,
@@ -794,8 +714,6 @@ const SES = (() => {
     p_minder: s => !sesBitmis('p_minder', 'cicek') && !sesIleride('p_minder', 14, s),
     p_ciftzipla: s => !sesBitmis('p_ciftzipla', 'cicek') && !sesIleride('p_ciftzipla', 13, s),
     p_sakli: s => !gN().some(n => n.tip === 'tohum' && n.done) && !sesIleride('p_sakli', 9, s),
-    p_y_pofuduk: s => { const o = (s.o && s.o.konu) || sesSonraki('y_pofuduk', 'pofuduk'), p = gP(); return !(o && (o.uyandi || (p && p.x > o.x + 3 * T))); },
-    p_y_hayvan: () => { const h = gN().find(n => n.tip === 'yildizHayvan'); return !(h && (h.hazir || h.bitti || h.firlat)); },
     p_buyuk: () => sesBuyukAsama() < 1,
     p_buyuk_goz: () => sesBuyukAsama() < 2,
     p_buyuk_esne: () => sesBuyukAsama() < 3,
@@ -812,7 +730,7 @@ const SES = (() => {
     p_b_sekil1: s => sesMiniSuruyor(s) && !sesIleride('b_sekil1', 10, s),
     p_b_sekil2: sesMiniSuruyor,
     p_dost1: () => sesDostUygun(), p_dost2: () => sesDostUygun(), p_dost3: () => sesDostUygun(),
-    p_dost_orman: () => sesDostUygun(), p_dost_yildiz: () => sesDostUygun(), p_dost_bulut: () => sesDostUygun(),
+    p_dost_orman: () => sesDostUygun(), p_dost_bulut: () => sesDostUygun(),
   };
   // sert: çalan cümle sürebilir mi? · gecerli: sıradaki cümle şimdi başlayabilir mi? ('' = evet, yoksa neden)
   function sesSert(s) {
@@ -828,12 +746,11 @@ const SES = (() => {
     if (sesEskidi[sesTaban(s.k)]) return 'olay eskitti';
     const durum = typeof DURUM !== 'undefined' ? DURUM : 'oyun';
     if (s.k === 'p_secim' && durum !== 'baslik') return 'seçim bitti';
-    if (/^(a_giris\d|p_(?:[ybivfkcesq]|ip|uz|yn)_uyku)$/.test(s.k) && durum !== 'giris') return 'uyku sahnesi bitti';
-    if (/^(?:p|an|a)_uz_/.test(s.k) || s.k === 'p_q_ekmek' || /^p_ip_oyuncak_/.test(s.k)) {
+    if (/^(a_giris\d|p_(?:[ybivfkcesq]|uz|yn)_uyku)$/.test(s.k) && durum !== 'giris') return 'uyku sahnesi bitti';
+    if (/^(?:p|an|a)_uz_/.test(s.k) || s.k === 'p_q_ekmek') {
       if (!window.SES14 || !SES14.gecerli(s.k, s.o)) return 'yeni rüya konusu bitti';
     }
     if (/^p_yn_/.test(s.k) && s.o && (s.o.bitti || s.o.done) && !/_sevinc$|_getir$|_yumak$|_giy$|_or$|_ort$|_saril$|_bilbo$/.test(s.k)) return 'B15 durak bitti';   // B15: biten durağın talimatı/yardımı söylenmez (sevinç söylenir)
-    if (s.k === 'p_ip_giris' && (typeof BOLUM_NO !== 'undefined' && BOLUM_NO === 13) && (!(durum === 'oyun' || durum === 'giris') || (gP() && gP().x > 95 * T))) return 'ipek girişi bitti';
     if (anlatici(s.k)) return '';
     if (!sesSert(s)) return 'oyun bitti';
     if (agacYandi() && !ovguMu(s.k)) return 'ağaç yandı';
@@ -906,8 +823,8 @@ const SES = (() => {
   }
   function sesOnceden() {     // cümleleri boşta önceden çöz (ilk konuşmada gecikme olmasın); bu bölümün cümleleri önce
     if (!window.VOICE_MP3) return;
-    const bn = typeof BOLUM_NO !== 'undefined' ? BOLUM_NO : 1, harf = { 2: 'y', 3: 'b', 4: 'i', 5: 'v', 6: 'f', 7: 'k', 8: 'c', 9: 'e', 10: 'z', 11: 's', 12:'q', 13:'ip', 14:'uz', 15:'yn' }[bn] || '';
-    const baska = k => { if (ses8Komsu(k)) return harf === 'c' ? 0 : 1; if (ses9Aile(k)) return harf === 'e' ? 0 : 1; if (ses11Aile(k)) return harf === 's' ? 0 : 1; const m = /^(?:p|a|an)_([ybivfkcesq]|ip|uz|yn)_/.exec(k); return m && m[1] !== harf ? 1 : 0; };
+    const bn = typeof BOLUM_NO !== 'undefined' ? BOLUM_NO : 1, harf = { 3: 'b', 4: 'i', 5: 'v', 7: 'k', 8: 'c', 9: 'e', 10: 'z', 11: 's', 12:'q', 14:'uz', 15:'yn' }[bn] || '';
+    const baska = k => { if (ses8Komsu(k)) return harf === 'c' ? 0 : 1; if (ses9Aile(k)) return harf === 'e' ? 0 : 1; if (ses11Aile(k)) return harf === 's' ? 0 : 1; const m = /^(?:p|a|an)_([ybivfkcesq]|uz|yn)_/.exec(k); return m && m[1] !== harf ? 1 : 0; };
     // Diğer rüyalar sayfa yenilenerek açılır: onların PCM kayıtlarını bu oturumda
     // çözmek gereksiz iş ve bellektir. Beklenmeyen bir söz yine istenince çözülür.
     const ks = Object.keys(LINES).filter(k => VOICE_MP3[k] && !baska(k));
@@ -945,9 +862,8 @@ const SES = (() => {
     return !!(g2 && p && p.x > g2.x0 - 16 * T && p.x < g2.x1 + 2 * T);
   }
   // olay cümlesi → artık eskimiş talimatlar (oturumda bir kez söylenen talimatlar; tekrarlayanlar – p_uyuyor gibi – KOSUL ile denetlenir)
-  const SES_ESKITIR = {  p_buyuk_kalk: ['p_buyuk', 'p_buyuk_goz', 'p_buyuk_esne'], p_y_hayvan_uyan: ['p_y_hayvan'], p_y_bitti: ['p_y_hayvan'],
+  const SES_ESKITIR = { p_buyuk_kalk: ['p_buyuk', 'p_buyuk_goz', 'p_buyuk_esne'],
     p_b_kuzu_ilk: ['p_b_kuzu'], p_cicek_ilk: ['p_merhaba'], p_b_bitti: ['p_b_tepe'],
-    p_f_midilli_uyan: ['p_f_midilli'], p_f_halka_bitti: ['p_f_halka_giris', 'p_f_halka'], p_f_kopru: ['p_f_halka'], p_f_final: ['p_f_kopru', 'p_f_fener2'],
     p_k_yavru_uyan: ['p_k_yavru'], p_k_kardan_bitti: ['p_k_kardan_giris', 'p_k_kardan_top'], p_k_kizak_bitti: ['p_k_kizak_giris', 'p_k_kizak'], p_k_final: ['p_k_kizak_bitti', 'p_k_fener2', 'p_k_buz'],
     p_c_kostum_cadi: ['p_c_kostum'], p_c_kostum_kabak: ['p_c_kostum'], p_c_kostum_iskelet: ['p_c_kostum'], p_c_kostum_yarasa: ['p_c_kostum'],
     p_c_hayalet_bul: ['p_c_hayalet'], p_c_kabakyuz_bitti: ['p_c_kabakyuz_giris', 'p_c_kabakyuz_burun', 'p_c_kabakyuz_agiz', 'p_c_kabakyuz_ipucu', 'p_c_kabakyuz_yardim'], p_c_iskelet_bitti: ['p_c_iskelet_giris', 'p_c_iskelet_ipucu', 'p_c_iskelet_yardim'],
@@ -958,8 +874,7 @@ const SES = (() => {
     p_e_kolye_bitti: ['p_e_kolye_giris', 'p_e_kolye_ipucu', 'p_e_kolye_yardim', 'bn_merhaba'], bn_tesekkur: ['p_e_kolye_giris', 'p_e_kolye_ipucu', 'p_e_kolye_yardim', 'bn_merhaba'],
     p_e_binis_giris: ['p_e_kolye_bitti', 'bn_tesekkur', 'bn_davet'], p_e_binis_bitti: ['p_e_binis_giris', 'p_e_binis', 'bn_selam', 'p_e_binis_yardim', 'bn_binis'],
     p_e_final: ['p_e_binis_bitti', 'p_e_pul2', 'p_e_pul_son', 'p_e_yavru2', 'p_e_yavru_son'] }, sesEskidi = {};
-  // Bölüm 6: bu cümleler tetikleyici nesne başına değil, oyun başına bir kez (harita konuşma nesnesi + olay aynı cümleyi isteyebilir)
-  const SES_TEK = { p_f_fener: 1, p_f_fener2: 1, p_f_midilli: 1, p_f_midilli_uyan: 1, p_f_halka_giris: 1, p_f_halka: 1, p_f_halka_bitti: 1, p_f_kopru: 1, p_f_final: 1,
+  const SES_TEK = {
     p_k_fener: 1, p_k_fener2: 1, p_k_yavru: 1, p_k_yavru_uyan: 1, p_k_geyik: 1, p_k_kardan_giris: 1, p_k_kardan_top: 1, p_k_kardan_bitti: 1, p_k_buz: 1, p_k_kizak_giris: 1, p_k_kizak: 1, p_k_kizak_bitti: 1, p_k_final: 1,
     p_c_kostum: 1, p_c_kostum_cadi: 1, p_c_kostum_kabak: 1, p_c_kostum_iskelet: 1, p_c_kostum_yarasa: 1, p_c_fener: 1, p_c_fener2: 1, p_c_fener_son: 1,
     p_c_hayalet: 1, p_c_hayalet_bul: 1, p_c_hayalet2: 1, p_c_hayalet_son: 1, p_c_kabakyuz_giris: 1, p_c_kabakyuz_burun: 1, p_c_kabakyuz_agiz: 1, p_c_kabakyuz_ipucu: 1, p_c_kabakyuz_bitti: 1, kb_tesekkur: 1, p_c_iskelet_giris: 1, p_c_iskelet_ipucu: 1, p_c_iskelet_yardim: 1, p_c_iskelet_bitti: 1, cn_puf: 1,
@@ -969,31 +884,28 @@ const SES = (() => {
     p_e_binis_giris: 1, p_e_binis: 1, p_e_binis_yardim: 1, p_e_binis_bitti: 1, p_e_final: 1,
     bn_merhaba: 1, bn_pul_yuvarlak: 1, bn_pul_yildiz: 1, bn_pul_kalp: 1, bn_pul_damla: 1, bn_pul_ay: 1, bn_tesekkur: 1, bn_davet: 1, bn_binis: 1, bn_selam: 1, bn_hediye: 1,
     ea_merhaba: 1, ea_kucak: 1, eb_merhaba: 1, eb_dans: 1, fs_merhaba: 1, fs_ilk: 1, fs_ucuyorum: 1, fs_tesekkur: 1 };
-  Object.assign(SES_TEK, { p_ip_giris:1, p_ip_kopru:1, p_ip_koprubitti:1, p_ip_minder:1, p_ip_kelebek:1, p_ip_perde:1, p_ip_binis:1, p_ip_final:1, p_ip_gok:1 });
-  for (const k of Object.keys(LINES)) if (/^(?:p|an|a)_uz_/.test(k) || k === 'p_q_ekmek' || /^p_ip_oyuncak_/.test(k)) SES_TEK[k] = 1;
+  for (const k of Object.keys(LINES)) if (/^(?:p|an|a)_uz_/.test(k) || k === 'p_q_ekmek') SES_TEK[k] = 1;
   Object.assign(SES_SAHNE, { p_uz_uyku:1, p_uz_giris:1, p_uz_sabah:1 });
   // B15 (Babaannemin Yün Ülkesi): her cümle oyun başına bir kez; uyku/giriş/sabah sahne cümlesi
   for (const k of Object.keys(LINES)) if (/^(?:p|a)_yn_/.test(k)) SES_TEK[k] = 1;
   Object.assign(SES_SAHNE, { p_yn_uyku:1, p_yn_giris:1, p_yn_sabah:1, p_yn_final_uyku:1, p_yn_final_sevgi:1 });
   const SES_KURTAR = ['p_kurtar', 'p_kurtar1', 'p_kurtar2', 'p_kurtar3', 'p_kurtar4'], sesKurtarGec = [];
-  const sesB2 = () => typeof BOLUM_NO !== 'undefined' && BOLUM_NO === 2;
   const sesB3 = () => typeof BOLUM_NO !== 'undefined' && BOLUM_NO === 3;
-  let sesYildizBekle = false, sesYildizGec = false;
   function soyle(k, ops) {
     if (typeof BOLUM_NO !== 'undefined' && BOLUM_NO === 4 && k === 'p_i_ahtapot') {
       setTimeout(() => { if (typeof DNZ !== 'undefined' && DNZ.oct && !DNZ.oct.done && DURUM === 'oyun') soyle('p_i_ahtapot_yardim', { oncelik: 3 }); }, 4500);
     }
     if (/^an_q_/.test(k)) return;   // Bölüm 12: anne konuşmaz (ebeveynin isteği); eski/başka dosyadan gelen anne cümlesi çalınmaz
     if (typeof BOLUM_NO !== 'undefined' && BOLUM_NO === 14) {
-      if (/^a_(?:(?:y|b|i|v|f|k|c|e|s|q|ip)_)?final1$/.test(k)) k = typeof V14 !== 'undefined' && V14.reunited ? 'a_uz_final1' : 'a_uz_final1_dost';
-      else if (/^a_(?:(?:y|b|i|v|f|k|c|e|s|q|ip)_)?final[23]$/.test(k)) k = 'a_uz_final' + k.slice(-1);
+      if (/^a_(?:(?:y|b|i|v|f|k|c|e|s|q)_)?final1$/.test(k)) k = typeof V14 !== 'undefined' && V14.reunited ? 'a_uz_final1' : 'a_uz_final1_dost';
+      else if (/^a_(?:(?:y|b|i|v|f|k|c|e|s|q)_)?final[23]$/.test(k)) k = 'a_uz_final' + k.slice(-1);
       else if (k === 'p_y_uyku') k = 'p_uz_uyku';
       else if (k === 'p_y_giris' || k === 'p_uyan') k = 'p_uz_giris';
       else if (/^p_dost/.test(k) || k === 'p_yol') return;
     }
     if (typeof BOLUM_NO !== 'undefined' && BOLUM_NO === 15) {   // B15 Yün Ülkesi: ortak sahne adları → B15 cümlesi; Babaanne konuşmaz
       if (SES15_TAKMA[k]) k = SES15_TAKMA[k];   // durak dosyasındaki takma ad → kayıtlı anahtar
-      if (/^a_(?:(?:y|b|i|v|f|k|c|e|s|q|ip|uz)_)?final[123]$/.test(k)) k = 'a_yn_final' + k.slice(-1);
+      if (/^a_(?:(?:y|b|i|v|f|k|c|e|s|q|uz)_)?final[123]$/.test(k)) k = 'a_yn_final' + k.slice(-1);
       else if (k === 'p_y_uyku') k = 'p_yn_uyku';
       else if (k === 'p_y_giris' || k === 'p_uyan') k = 'p_yn_giris';
       else if (/^p_dost/.test(k) || k === 'p_yol') return;
@@ -1005,14 +917,8 @@ const SES = (() => {
       else if(k==='p_y_giris' || k==='p_uyan') k='p_q_giris';
       else if(k==='p_dost_orman') return;
     }
-    if (typeof BOLUM_NO !== 'undefined' && BOLUM_NO === 13) {
-      if (/^a_(?:y_|b_|i_|v_|f_|k_|c_|e_|s_|q_)?final[123]$/.test(k)) k = 'a_ip_final' + k.slice(-1);
-      else if (k === 'p_y_uyku') k = 'p_ip_uyku';
-      else if (k === 'p_y_giris' || k === 'p_uyan') k = 'p_ip_giris';
-      else if (/^p_dost/.test(k)) return;
-    }
     const ko = k;   // çağıranın verdiği ad (konuşma tetikleyicisi anahtarı)
-    if (/^[ybivfkces]_/.test(k) && LINES['p_' + k]) k = 'p_' + k;                   // Bölüm tetikleyicileri: 'y_gol' → 'p_y_gol', 'v_mini' → 'p_v_mini', 'f_fener' → 'p_f_fener'
+    if (/^[ybivfkces]_/.test(k) && LINES['p_' + k]) k = 'p_' + k;                   // Bölüm tetikleyicileri: 'v_mini' → 'p_v_mini'
     if (typeof BOLUM_NO !== 'undefined' && BOLUM_NO === 11) {   // Ay Işığı Şatosu: sahne/CORE ortak adları çağırırsa Bölüm 11 cümlesi
       if (/^a_(y_|b_|i_|v_|f_|k_|c_|e_|z_)?final\d$/.test(k)) k = 'a_s_final' + k.slice(-1);
       else if (k === 'p_y_uyku') k = 'p_s_uyku';
@@ -1038,11 +944,6 @@ const SES = (() => {
       else if (k === 'p_y_uyku') k = 'p_k_uyku';
       else if (k === 'p_y_giris' || k === 'p_uyan') k = 'p_k_giris';
     }
-    if (typeof BOLUM_NO !== 'undefined' && BOLUM_NO === 6) {   // Şenlik Kalesi: sahne/CORE ortak adları çağırırsa Bölüm 6 cümlesi
-      if (/^a_(y_|b_|i_|v_)?final\d$/.test(k)) k = 'a_f_final' + k.slice(-1);
-      else if (k === 'p_y_uyku') k = 'p_f_uyku';
-      else if (k === 'p_y_giris' || k === 'p_uyan') k = 'p_f_giris';
-    }
     if (typeof BOLUM_NO !== 'undefined' && BOLUM_NO === 5) {
       if (/^a_(y_|b_|i_)?final\d$/.test(k)) k = 'a_v_final' + k.slice(-1);
       else if (k === 'p_y_uyku') k = 'p_v_uyku';
@@ -1060,9 +961,6 @@ const SES = (() => {
       else if (k === 'p_y_giris') k = 'p_b_giris';
       else if (k === 'p_y_bitti') k = 'p_b_bitti';
     }
-    if (/^a_final\d$/.test(k) && sesB2() && LINES['a_y_' + k.slice(2)]) k = 'a_y_' + k.slice(2);   // Bölüm 2 final anlatıcısı
-    if (k === 'p_sarki1' && sesB2()) k = 'p_y_sarki';                       // Bölüm 2: yıldız şarkısı cümlesi
-    if (k === 'p_y_yildiz' && !sesYildizGec && !(typeof SAYAC !== 'undefined' && SAYAC.yildiz > 0)) { sesYildizBekle = true; return; }   // "yıldız uyanıyor": ilk yıldız gerçekten uyanınca (tetikleyici önceden de çağırabilir)
     if (k === 'p_aferin' || ovguMu(k)) k = sesOvguSec(k);
     if (k === 'p_yardim') k = 'p_yardim' + (1 + (sesYardimN++ % 2));
     if (/^p_kurtar\d?$/.test(k)) {   // kurtarma: en az 30 sn arayla, 5 çeşitten son ikisini tekrarlamadan (dağınık oynayan çocukta aynı cümle dönmesin)
@@ -1148,9 +1046,7 @@ const SES = (() => {
     p_buyuk: () => sesBuyukAsama() < 3 && !sesSirada('p_buyuk_kalk') && !sesSirada('p_agac'),   // Büyük Pofuduk kalktıysa talimat eskidi
     p_merhaba: c => sesHalaGecerli(c), p_zipla: c => sesHalaGecerli(c), p_ciftzipla: c => sesHalaGecerli(c),
     p_minder: c => sesHalaGecerli(c) && !sesBitmis('p_minder', 'pofuduk'),                          // minder Pofuduk'a zıpladıysa bitti
-    p_y_hayvan: c => sesHalaGecerli(c) && !sesSirada('p_y_hayvan_uyan') && !sesSirada('p_y_bitti'),  // "hepsine dokun" – kaplumbağa uyandıysa bitti
     p_i_yuz: c => sesHalaGecerli(c), p_i_ahtapot_yardim: c => sesHalaGecerli(c),
-    p_takim1: () => true, p_takim2: () => true,
   };
   const sesSirada = k => sesSira.some(q => q.k === k);
   const sesHalaGecerli = c => !sesGecerli(Object.assign({}, c, { son: 1e9 }));
@@ -1306,12 +1202,6 @@ const SES = (() => {
     sesBuyukZip = true; sesZipT = sesSaat();
     setTimeout(() => { const p = gP(); if (!agacYandi() && p && p.ground && (typeof DURUM === 'undefined' || DURUM === 'oyun')) soyle('p_agac'); }, 2200);
   });
-  // Bölüm 2 olayları (yildiz.js): ilk yıldız uyanınca / birkaç yıldız yerleşince / hayvan uyanınca / gökyüzü dolunca Pırıl konuşur
-  let sesYerlesen = 0;
-  OLAY.on('yildiz', o => { if (sesYildizBekle && !(o && (o.hayvan || /hayvan/i.test(o.tip || '')))) { sesYildizBekle = false; sesYildizGec = true; soyle('p_y_yildiz'); } });
-  OLAY.on('yildizYerlesti', () => { if (++sesYerlesen === 5) soyle('p_y_yildiz2'); });
-  OLAY.on('hayvanHazir', () => soyle('p_y_hayvan_uyan'));
-  OLAY.on('hayvanUyandi', () => soyle('p_y_bitti', { oncelik: 3 }));
   // Bölüm 3 olayları (kuzu.js, ucus.js, bulut.js, sekil.js): ilk kuzucuk renklenince / uçuşta / gökkuşağı başlayınca Pırıl konuşur.
   // Övgü ara sıra: ilk kuzucukta değil (onun kendi cümlesi var), sonrakilerde ~üçte bir (ses.js övgü aralığı ayrıca ≥12 sn).
   let sesKuzuN = 0, sesKuzuOvgu = 0, sesGokBasladi = false, sesUcusBitti = false, sesUcusOlay = false;
@@ -1348,7 +1238,7 @@ const SES = (() => {
     const t = sesSaat();
     if (t - sesOyunT < 60 || t - sesDostT < 90 || t - sesSonBitis < 50 || !sesDostUygun()) return;
     const bolum = typeof BOLUM_NO !== 'undefined' ? BOLUM_NO : 1;
-    const ozel = bolum === 11 ? 'p_dost_sato' : bolum === 9 ? 'p_dost_ejder' : bolum === 8 ? 'p_dost_cadi' : bolum === 7 ? 'p_dost_kar' : bolum === 6 ? 'p_dost_senlik' : bolum === 5 ? 'p_dost_volkan' : bolum === 4 ? 'p_dost_deniz' : bolum === 3 ? 'p_dost_bulut' : bolum === 2 ? 'p_dost_yildiz' : 'p_dost_orman';
+    const ozel = bolum === 11 ? 'p_dost_sato' : bolum === 9 ? 'p_dost_ejder' : bolum === 8 ? 'p_dost_cadi' : bolum === 7 ? 'p_dost_kar' : bolum === 5 ? 'p_dost_volkan' : bolum === 4 ? 'p_dost_deniz' : bolum === 3 ? 'p_dost_bulut' : 'p_dost_orman';
     const aday = [ozel, 'p_dost1', 'p_dost2', 'p_dost3'].filter(k => LINES[k] && !sesSoylendi[k]);
     if (!aday.length) return;
     const k = sesDostN === 0 ? aday[0] : aday[Math.floor(Math.random() * aday.length)];
@@ -1357,39 +1247,8 @@ const SES = (() => {
   // seçim ekranı (DURUM 'baslik'): "Bu gece nereye gidelim?" ilk açılışta 1 kez; sonra yalnız ~25 sn hiç dokunulmazsa 1 kez daha
   let sesSecimN = 0, sesSecimT = 0;
   OLAY.on('denizati', () => { if (typeof BOLUM_NO !== 'undefined' && BOLUM_NO === 4) soyle('p_i_denizati_ilk', { oncelik: 2 }); });
-  // ── Bölüm 6 (Şenlik Kalesi) olayları (senlik.js, midilli.js, halka.js): ilk fener / yarısı, ilk uyuyan midilli görülünce, uyanınca,
-  // halka yolculuğu başı / yarısı / sonu, köprü, avlu. Övgü ara sıra (sonraki fener/midillilerde ~üçte bir; övgü aralığı ayrıca ≥12 sn).
-  const sesB6 = () => typeof BOLUM_NO !== 'undefined' && BOLUM_NO === 6;
-  let sesFenerN = 0, sesMidilliN = 0, sesF6Ovgu = 0;
-  const sesF6Ovgu_ = () => { if (++sesF6Ovgu % 3 === 0 || Math.random() < 0.2) setTimeout(() => { if (!sesCalan && !sesSira.length) soyle('p_aferin'); }, 900); };
-  OLAY.on('fener', () => {
-    if (!sesB6()) return;   // Bölüm 1 finalindeki Pofuduk fenerleri değil
-    sesFenerN++;
-    const top = (typeof SAYAC !== 'undefined' && SAYAC.fenerTop) || (typeof V6 !== 'undefined' && V6.fenerTop) || 12;
-    if (sesFenerN === 1) soyle('p_f_fener');
-    else if (sesFenerN === Math.ceil(top / 2)) soyle('p_f_fener2');
-    else if (sesFenerN > 2) sesF6Ovgu_();
-  });
-  OLAY.on('midilliUyandi', () => {
-    if (!sesB6()) return;
-    if (++sesMidilliN === 1) soyle('p_f_midilli_uyan'); else sesF6Ovgu_();
-  });
-  OLAY.on('halkaBasla', () => { if (sesB6()) soyle('p_f_halka_giris'); });
-  OLAY.on('halka', e => {
-    if (!sesB6()) return;
-    const n = e && isFinite(e.n) ? e.n : (typeof SAYAC !== 'undefined' ? SAYAC.halka : 0), top = (typeof SAYAC !== 'undefined' && SAYAC.halkaTop) || 8;
-    if (n === Math.ceil(top / 2)) soyle('p_f_halka');
-  });
-  OLAY.on('halkaBitti', () => { if (sesB6()) soyle('p_f_halka_bitti'); });
-  OLAY.on('kopruIndi', () => { if (sesB6()) setTimeout(() => soyle('p_f_kopru'), 600); });
-  OLAY.on('senlikFinal', () => { if (sesB6()) soyle('p_f_final', { oncelik: 3 }); });
-  // İlk uyuyan midilli ekrana girince (harita konuşma nesnesi koymadıysa da) bir kez "üstüne zıpla"
-  setInterval(() => {
-    if (!sesB6() || sesSoylendi.p_f_midilli || typeof DURUM === 'undefined' || DURUM !== 'oyun') return;
-    const p = gP(); if (!p || p.ucus || (typeof SAYAC !== 'undefined' && SAYAC.midilli > 0)) return;
-    const m = gN().find(n => n.tip === 'midilli' && !n.uyandi && !n.done && n.x > p.x - 2 * T && n.x - p.x < 7 * T && Math.abs(n.y - p.y) < 5 * T);
-    if (m) soyle('p_f_midilli');
-  }, 500);
+  let sesEtkinlikSayisi = 0;
+  const sesAraOvgu = () => { if (++sesEtkinlikSayisi % 3 === 0 || Math.random() < 0.2) setTimeout(() => { if (!sesCalan && !sesSira.length) soyle('p_aferin'); }, 900); };
   // ── Bölüm 7 (Kuzey Işıkları) olayları (kar.js, geyik.js, kardan.js, kizak.js, oyun.js 'buzKay'): ilk fener / yarısı, ilk uyuyan yavru
   // görülünce, uyanınca, ren geyiğiyle tanışma, kardan adam başı / toplar tamam / canlandı, buzlu göl, kızak başı / yarısı / sonu, final.
   // Övgü ara sıra (sonraki fener/yavrularda ~üçte bir; övgü aralığı ayrıca ≥12 sn).
@@ -1401,9 +1260,9 @@ const SES = (() => {
     const top = (typeof SAYAC !== 'undefined' && SAYAC.fenerTop) || (typeof V7 !== 'undefined' && V7.fenerTop) || 10;
     if (sesKarFenerN === 1) soyle('p_k_fener');
     else if (sesKarFenerN === Math.ceil(top / 2)) soyle('p_k_fener2');
-    else if (sesKarFenerN > 2) sesF6Ovgu_();
+    else if (sesKarFenerN > 2) sesAraOvgu();
   });
-  OLAY.on('yavruUyandi', () => { if (!sesB7()) return; if (++sesYavruN === 1) soyle('p_k_yavru_uyan'); else sesF6Ovgu_(); });
+  OLAY.on('yavruUyandi', () => { if (!sesB7()) return; if (++sesYavruN === 1) soyle('p_k_yavru_uyan'); else sesAraOvgu(); });
   OLAY.on('geyikTanis', () => { if (sesB7()) soyle('p_k_geyik'); });   // geyik.js yayınlarsa; yoksa aşağıdaki yakınlık denetimi
   OLAY.on('kardanBasla', () => { if (sesB7()) soyle('p_k_kardan_giris'); });
   OLAY.on('kardanTop', e => { if (sesB7() && e && (e.son || e.n >= 3)) soyle('p_k_kardan_top'); });   // üç top üst üste oturunca
@@ -1450,7 +1309,7 @@ const SES = (() => {
     if (ses8KabakN === 1) soyle('p_c_fener');
     else if (ses8KabakN === Math.ceil(top / 2)) soyle('p_c_fener2');
     else if (ses8KabakN === top) soyle('p_c_fener_son');
-    else if (ses8KabakN > 2) sesF6Ovgu_();
+    else if (ses8KabakN > 2) sesAraOvgu();
   });
   OLAY.on('hayaletBuldu', () => {
     if (!sesB8()) return;
@@ -1459,7 +1318,7 @@ const SES = (() => {
     if (ses8HayaletN === 1) setTimeout(() => soyle('p_c_hayalet_bul'), 900);   // "Ce-ee!" kıkırtısından sonra
     else if (ses8HayaletN === top) setTimeout(() => soyle('p_c_hayalet_son'), 900);
     else if (ses8HayaletN === 2) setTimeout(() => soyle('p_c_hayalet2'), 900);
-    else sesF6Ovgu_();   // arada ara sıra övgü
+    else sesAraOvgu();   // arada ara sıra övgü
   });
   OLAY.on('hayaletKikir', e => {   // saklanan hayaletçik kıkırdadı (kabak.js): ilk kıkırtıda, Feza yakınsa "Duydun mu?"
     const o = e && e.o, p = gP();
@@ -1532,7 +1391,7 @@ const SES = (() => {
     if (ses9PulN === 1) soyle('p_e_pul');
     else if (ses9PulN === Math.ceil(top / 2)) soyle('p_e_pul2');
     else if (ses9PulN === top) soyle('p_e_pul_son');
-    else if (ses9PulN > 2) sesF6Ovgu_();
+    else if (ses9PulN > 2) sesAraOvgu();
   });
   OLAY.on('yavruCikti', () => {
     if (!sesB9()) return;
@@ -1541,7 +1400,7 @@ const SES = (() => {
     if (ses9YavruN === 1) setTimeout(() => soyle('p_e_yavru'), 900);   // çıkış, esneme ve hapşırıktan sonra
     else if (ses9YavruN === top) setTimeout(() => soyle('p_e_yavru_son'), 900);
     else if (ses9YavruN === 2) setTimeout(() => soyle('p_e_yavru2'), 900);
-    else sesF6Ovgu_();
+    else sesAraOvgu();
   });
   // mini oyun 1: yavrulara meyve (meyve.js)
   OLAY.on('meyveBasla', () => { if (sesB9()) soyle('p_e_meyve_giris'); });

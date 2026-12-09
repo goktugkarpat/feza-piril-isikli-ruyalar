@@ -3,7 +3,6 @@
 'use strict';
 (() => {
   const layouts = {
-    6: [19, 172],
     7: [16, 275],
     8: [27, 318],
     9: [28, 442],
@@ -48,37 +47,6 @@
   const chime = (id,value) => { if (typeof AU!=='undefined') AU.sfx(id,value); };
   function usable() { return DURUM==='oyun' && !P.ucus && P.fade<=0 && !(P.kilit>.05); }
   function nearestKey(dx) { return dx < -26 ? 0 : dx > 26 ? 2 : 1; }
-
-  // Lacquered fairground chimes. Each bell plays its own note and hoists its pennant.
-  function bells(o,t) {
-    wood(-85,0,140);wood(85,0,140);
-    path('M-91 -137 Q-76 -161 -57 -150 Q0 -136 59 -152 Q80 -160 92 -136 Q0 -120 -91 -137Z','#6a4564','#432e48',3);
-    path('M-85 -139 Q-71 -153 -57 -147 Q0 -133 58 -149 Q76 -154 85 -141',null,'#f2c789',2.5);
-    for(let i=0;i<3;i++) {
-      const x=pressed[i], y=-132+i%2*5, swing=o.pulse[i];
-      g.save();g.translate(x,y);g.rotate(Math.sin(t*21+i)*swing*.17 + Math.sin(t*1.7+i)*.018);
-      stroke([0,0,0,23], '#f0cda4',2);
-      path('M-2 19 Q-15 20 -16 37 Q-17 50 -23 53 Q0 65 23 53 Q16 44 16 36 Q14 19 2 19Z',material[i],'#523b53',2.7);
-      path('M-10 29 Q-13 34 -13 41',null,lights[i],3.5);
-      path('M-21 52 Q0 59 21 52',null,'#efd39d',3);
-      oval(0,58,4.2,5.8,'#f7c775');g.restore();
-      g.save();g.translate(x,-134);g.rotate(Math.sin(t*1.8+i)*.09);
-      const rise=(o.seen & (1<<i))?1:.35;
-      g.scale(1,rise);path('M0 0 L0 -26 Q10 -29 23 -22 L13 -16 0 -14Z',material[i],'#4c3553',1.3);
-      g.restore();
-      if(swing>.03) {
-        const age=1-swing;
-        halo(x,-85,47,lights[i],swing*.27);
-        g.save();g.globalAlpha*=swing;g.translate(x+14*age,-112-54*age);g.rotate(-.13);
-        oval(-4,2,5,3.5,lights[i]);stroke([0,1,0,-13,8,-10],lights[i],2.5);g.restore();
-      }
-    }
-    if(o.seen===7) for(let i=0;i<7;i++) {
-      const u=(t*.23+i/7)%1;
-      g.save();g.globalAlpha*=.67*Math.sin(u*Math.PI);
-      sparkle(-75+25*i+8*Math.sin(t+i),-146-37*u,3.1,lights[i%3]);g.restore();
-    }
-  }
 
   // Snow globe. The miniature village stays fixed in the glass while loose snow tumbles around it.
   function globe(o,t) {
@@ -198,11 +166,10 @@
     g.restore();
   }
 
-  const draw={6:bells,7:globe,8:theatre,9:kite,11:orrery};
+  const draw={7:globe,8:theatre,9:kite,11:orrery};
   function play(o,i) {
     if(!usable() || o.cool>0)return;
-    o.cool=.16;o.choice=i;o.pulse[i]=1;o.seen|=1<<i;
-    if(BOLUM_NO===6)chime('halkaNota',{n:1+i*2});
+    o.cool=.16;o.choice=i;o.pulse[i]=1;
     if(BOLUM_NO===7){o.energy=Math.min(1,o.energy+.47);chime('kizakTane',{n:i+1});}
     if(BOLUM_NO===8)chime(['kediMiyav','yarasaPir','baykusHu'][i]);
     if(BOLUM_NO===9){o.energy=Math.min(1,o.energy+.46);chime('kanatCirp',o.energy);}
@@ -217,11 +184,9 @@
       const dx=P.x-o.x, near=usable() && Math.abs(dx)<98 && Math.abs(P.y-o.y)<170;
       if(BOLUM_NO===9 && near)o.energy=Math.min(1,o.energy+Math.min(320,Math.abs(P.vx||0))*dt*.002);
       o.motion+=dt*o.energy;o.energy=Math.max(0,o.energy-dt*.16);
-      // Walking the chimes plays the notes from left to right (and back again).
-      const cell=near && Math.abs(dx)<75 ? nearestKey(dx) : -1;
-      if(cell>=0 && (o.cell<0 || (BOLUM_NO===6 && cell!==o.cell)))
-        play(o,BOLUM_NO===6?cell:next(o));
-      o.cell=cell;
+      const inside=near && Math.abs(dx)<75;
+      if(inside && !o.inside)play(o,next(o));
+      o.inside=inside;
     },
     ciz(o,t) {
       g.save();g.translate(o.x,o.y);g.lineJoin='round';g.lineCap='round';
@@ -231,7 +196,7 @@
     }
   });
   for(const c of layouts[BOLUM_NO]){
-    const o=nesne('ruyaAtolyesi',c,yuzey(c),{choice:0,seen:0,cell:-1,pulse:[0,0,0],cool:0,energy:0,motion:0,angle:0,target:0});
+    const o=nesne('ruyaAtolyesi',c,yuzey(c),{choice:0,inside:false,pulse:[0,0,0],cool:0,energy:0,motion:0,angle:0,target:0});
     places.push(o);
   }
   function pointer(e){
@@ -239,8 +204,8 @@
     const rect=cv.getBoundingClientRect(),wx=cam.x+(e.clientX-rect.left)*DPR/S,wy=cam.y+(e.clientY-rect.top)*DPR/S;
     for(const o of places){
       const dx=wx-o.x,dy=wy-o.y;
-      if(Math.abs(dx)>(BOLUM_NO===6?91:BOLUM_NO===8?79:66) || dy>4 || dy<-(BOLUM_NO===9?219:BOLUM_NO===11?187:155))continue;
-      play(o,BOLUM_NO===6?nearestKey(dx):BOLUM_NO===8 && dy>-45?nearestKey(dx):next(o));
+      if(Math.abs(dx)>(BOLUM_NO===8?79:66) || dy>4 || dy<-(BOLUM_NO===9?219:BOLUM_NO===11?187:155))continue;
+      play(o,BOLUM_NO===8 && dy>-45?nearestKey(dx):next(o));
       e.preventDefault();e.stopPropagation();return;
     }
   }
@@ -249,6 +214,6 @@
     if(!usable() || e.repeat || !['Space','ArrowUp','KeyW','Enter'].includes(e.code) ||
         (e.target && /^(BUTTON|INPUT|SELECT|TEXTAREA|A)$/.test(e.target.tagName)))return;
     const o=places.find(p=>Math.abs(p.x-P.x)<103 && Math.abs(p.y-P.y)<180);
-    if(o)play(o,BOLUM_NO===6?nearestKey(P.x-o.x):next(o));
+    if(o)play(o,next(o));
   });
 })();

@@ -1490,7 +1490,7 @@ function shOnPlanCiz() {
 }
 const shOnPlanAd = () => sh.tema === 'sato' ? 'onPlanS' : sh.tema === 'ejderha' ? 'onPlanE' : sh.tema === 'cadi' ? 'onPlanC' : sh.tema === 'kar' ? 'onPlanK' : sh.tema === 'senlik' ? 'onPlanF' : sh.tema === 'volkan' ? 'onPlanV' : sh.tema === 'deniz' ? 'onPlanI' : sh.tema === 'bulut' ? 'onPlanB' : 'onPlan';
 function shOnPlan(a, tm) {
-  if (a <= 0.01 || sh.tema === 'ipek') return;
+  if (a <= 0.01) return;
   const ad = shOnPlanAd(), OP = shHazir(ad);
   const z = sh.zoom, zf = 1 + (z - 1) * 1.35, ox = (sh.tx - sh.fx * z) * 1.35, oy = (sh.ty - sh.fy * z) * 1.35;
   g.setTransform(zf, 0, 0, zf, ox + (W - W * zf) * 0.5 * 0, oy);
@@ -1520,7 +1520,7 @@ function shGirisCiz(tm, dt) {
   const pr = shPirilYer(t, P, tm);
   // 1) orman fonu, 2) erimeyen oda (dalgalı ışık halkasının dışı)
   shResimT();
-  if (halka > 0) { g.drawImage(fon, 0, 0); if (sh.tema === 'deniz') { shDenizDalga(tm, halka); shResimT(); } if (sh.tema === 'bulut') { shBulutKayan(tm, halka); shResimT(); } if (sh.tema === 'senlik') { sh6Canli(0, 0, W, H, tm, halka, 0); shResimT(); } if (sh.tema === 'kar') { sh7Canli(0, 0, W, H, tm, halka, 0); shResimT(); } if (sh.tema === 'cadi') { sh8Canli(0, 0, W, H, tm, halka, 0); shResimT(); } if (sh.tema === 'ejderha') { sh9Canli(0, 0, W, H, tm, halka, 0); shResimT(); } if (sh.tema === 'ipek' && typeof sh13Canli === 'function') { sh13Canli(0, 0, W, H, tm, halka, 0); shResimT(); } }
+  if (halka > 0) { g.drawImage(fon, 0, 0); if (sh.tema === 'deniz') { shDenizDalga(tm, halka); shResimT(); } if (sh.tema === 'bulut') { shBulutKayan(tm, halka); shResimT(); } if (sh.tema === 'senlik') { sh6Canli(0, 0, W, H, tm, halka, 0); shResimT(); } if (sh.tema === 'kar') { sh7Canli(0, 0, W, H, tm, halka, 0); shResimT(); } if (sh.tema === 'cadi') { sh8Canli(0, 0, W, H, tm, halka, 0); shResimT(); } if (sh.tema === 'ejderha') { sh9Canli(0, 0, W, H, tm, halka, 0); shResimT(); } }
   if (halka < 1) {
     if (halka <= 0) g.drawImage(sh.oda, 0, 0);
     else {
@@ -1726,12 +1726,12 @@ function shFk(k) {
     if (b === 16) return k === 'a_final1' ? 'p_dost1' : k;
     if (b === 15 && /^a_final[123]$/.test(k)) { const k15 = 'a_yn_final' + k.slice(-1); if (k === 'a_final1' || (typeof SES !== 'undefined' && SES.LINES && SES.LINES[k15]) || (window.VOICE_DUR && VOICE_DUR[k15])) return k15; return k; }   // Bölüm 15: yün rüyasının anlatımı (yoksa genel sabah cümleleri; Işık Ağacı cümlesi söylenmez)
     if (b === 14 && /^a_final[123]$/.test(k)) return k === 'a_final1' && !(typeof V14 !== 'undefined' && V14.reunited) ? 'a_uz_final1_dost' : 'a_uz_final' + k.slice(-1);
-    if (b >= 2 && typeof SES !== 'undefined' && SES.LINES) { const k2 = (b === 13 ? 'a_ip_' : b === 12 ? 'a_q_' : b === 11 ? 'a_s_' : b === 9 ? 'a_e_' : b === 8 ? sh8Harf('a_') : b === 7 ? sh7Harf('a_') : b === 6 ? 'a_f_' : b === 5 ? 'a_v_' : b === 4 ? 'a_i_' : b === 3 ? 'a_b_' : 'a_y_') + k.slice(2); if (SES.LINES[k2] || (window.VOICE_DUR && VOICE_DUR[k2])) return k2; }
+    if (b >= 2 && typeof SES !== 'undefined' && SES.LINES) { const k2 = (b === 12 ? 'a_q_' : b === 11 ? 'a_s_' : b === 9 ? 'a_e_' : b === 8 ? sh8Harf('a_') : b === 7 ? sh7Harf('a_') : b === 6 ? 'a_f_' : b === 5 ? 'a_v_' : b === 4 ? 'a_i_' : b === 3 ? 'a_b_' : 'a_y_') + k.slice(2); if (SES.LINES[k2] || (window.VOICE_DUR && VOICE_DUR[k2])) return k2; }
   } catch (e) {}
   return k;
 }
 // Bölüm 6–8: ilk final cümlesi dünyadaki kutlamada söylendiyse sabaha durmadan geçilir (Bölüm 4/5 gibi)
-function shF6Hizli() { const b = sh.fBolum || 1; return (b === 6 || b === 7 || b === 8 || b === 9 || b === 11) && !!sh.f6Ozet || b === 13 || b === 16; }
+function shF6Hizli() { const b = sh.fBolum || 1; return (b === 6 || b === 7 || b === 8 || b === 9 || b === 11) && !!sh.f6Ozet || b === 16; }
 function shFinalPlan() {
   const d1 = shSure(shFk('a_final1')), d2 = shSure(shFk('a_final2')), d3 = shSure(shFk('a_final3'));
   const P = { s1: 0.6 };
@@ -1812,7 +1812,6 @@ function shSabahCiz(tm, t, P, sonKirp) {
   else if (fb === 16) { MutfakResim16.sabah(tm, P ? shEase(shSeg(t, P.oda - 1.2, P.oda + 1.4)) : 1); }
   else if (fb === 15) { if (typeof sh15Sabah === 'function') sh15Sabah(tm, P ? shEase(shSeg(t, P.oda - 1.2, P.oda + 1.4)) : 1); }
   else if (fb === 14) { if (typeof sh14Sabah === 'function') sh14Sabah(tm,P?shEase(shSeg(t,P.oda-1.2,P.oda+1.4)):1); }
-  else if (fb === 13) { if (typeof sh13Sabah === 'function') sh13Sabah(tm, P ? shEase(shSeg(t, P.oda - 1.2, P.oda + 1.4)) : 1); }
   else if (fb === 12) { if (typeof sh12Sabah === 'function') sh12Sabah(tm, P ? shEase(shSeg(t, P.oda - 1.2, P.oda + 1.4)) : 1); }
   else if (fb === 11) { if (typeof sh11Sabah === 'function') sh11Sabah(tm, P ? shEase(shSeg(t, P.oda - 1.2, P.oda + 1.4)) : 1); }
   else if (fb === 9) sh9Sabah(tm, P ? shEase(shSeg(t, P.oda - 1.2, P.oda + 1.4)) : 1);
@@ -1830,7 +1829,6 @@ function shSabahCiz(tm, t, P, sonKirp) {
   if (fb === 16) MutfakResim16.hediye(tm, 1, P ? shSeg(t, P.oda + 1, P.oda + 1.9) : 1);
   if (fb === 15 && typeof sh15Hediye === 'function') sh15Hediye(tm, 1, P ? shSeg(t, P.oda + 1.0, P.oda + 1.9) : 1);   // komodinde yumak + şişler, askıda yelek (sahne15.js)
   if (fb === 14 && typeof sh14Hediye === 'function') sh14Hediye(tm,1,P?shSeg(t,P.oda+1,P.oda+1.9):1);
-  if (fb === 13 && typeof sh13Hediye === 'function') sh13Hediye(tm, 1, P ? shSeg(t, P.oda + 1.0, P.oda + 1.9) : 1);
   if (fb === 12 && typeof sh12Hediye === 'function') sh12Hediye(tm, 1, P ? shSeg(t, P.oda + 1.0, P.oda + 1.9) : 1);   // komodinde rüyadan kalan kampüs hatırası (sahne12.js)
   if (fb === 11 && typeof sh11Hediye === 'function') { sh11Oda(tm, 1, false); sh11Hediye(tm, P ? shSeg(t, P.oda + 1.0, P.oda + 1.9) : 1); }   // komodinde lila yarasa peluşu + çilek (sahne11.js)
 
@@ -2418,7 +2416,6 @@ function shIkonCiz(x, ad, d) {   // DURAĞAN iç resim, d×d kare; çağıran da
   if (ad === 'mutfak') { MutfakResim16.kavanoz(x, d, d); return; }
   if (ad === 'yun') { if (typeof sh15Fon === 'function') sh15Fon(x, d, d); return; }
   if (ad === 'uzay') { if (typeof sh14Fon === 'function') sh14Fon(x,d,d); return; }
-  if (ad === 'ipek') { if (typeof sh13Fon === 'function') sh13Fon(x,d,d); return; }
   if (ad === 'kampus') { if(typeof sh12Fon==='function') sh12Fon(x,d,d); return; }
   if (ad === 'sato') { if (typeof sh11Fon === 'function') sh11Fon(x, d, d); return; }
   if (ad === 'ejderha') { sh9Fon(x, d, d); return; }
@@ -2528,7 +2525,6 @@ function shIkonCanli(ad, ox, oy, q, tm, a, i0, hov) {
   if (ad === 'mutfak') { MutfakResim16.canli(ox, oy, q, q, tm, a, hov); return; }
   if (ad === 'yun') { if (typeof sh15Canli === 'function') sh15Canli(ox, oy, q, q, tm, a, hov); return; }
   if (ad === 'uzay') { if (typeof sh14Canli === 'function') sh14Canli(ox,oy,q,q,tm,a,hov); return; }
-  if (ad === 'ipek') { if (typeof sh13Canli === 'function') sh13Canli(ox,oy,q,q,tm,a,hov); return; }
   if (ad === 'kampus') { if(typeof sh12Canli==='function') sh12Canli(ox,oy,q,q,tm,a,hov); return; }
   if (ad === 'sato') { if (typeof sh11Canli === 'function') sh11Canli(ox, oy, q, q, tm, a, hov); return; }
   if (ad === 'ejderha') { sh9Canli(ox, oy, q, q, tm, a, hov); return; }
@@ -2882,7 +2878,6 @@ function shKavIkon(x, ad, cx, cy, r, col) {
   else if (ad === 'mutfak') MutfakResim16.ikon(x, r);
   else if (ad === 'yun' && typeof sh15Ikon === 'function') sh15Ikon(x, r);
   else if (ad === 'uzay' && typeof sh14Ikon === 'function') sh14Ikon(x,r);
-  else if (ad === 'ipek' && typeof sh13Ikon === 'function') sh13Ikon(x,r);
   else if (ad === 'kampus' && typeof sh12Ikon === 'function') sh12Ikon(x,r);
   else if (ad === 'sato' && typeof sh11Ikon === 'function') sh11Ikon(x, r);
   else if (ad === 'ejderha') sh9Ikon(x, r);
@@ -3390,8 +3385,8 @@ const SAHNE = {
     opt = opt || {};
     const bolum = opt.bolum || 1, kisa = opt.kisa === true || (bolum >= 2 && opt.kisa !== false);
     shBalonBirak();
-    sh.dan = sh.mod === 'secim' || kisa; sh.kisa = kisa; sh.fon = bolum === 16 ? 'mutfak' : bolum === 15 ? 'yun' : bolum === 14 ? 'uzay' : bolum === 13 ? 'ipek' : bolum === 12 ? 'kampus' : bolum === 11 ? 'sato' : bolum === 9 ? 'ejderha' : bolum === 8 ? 'cadi' : bolum === 7 ? 'kar' : bolum === 6 ? 'senlik' : bolum === 5 ? 'volkan' : bolum === 4 ? 'deniz' : bolum === 1 ? 'orman' : bolum === 3 ? 'bulut' : 'gol'; sh.secBitti = null;
-    sh.tema = bolum === 16 ? 'mutfak' : bolum === 15 ? 'yun' : bolum === 14 ? 'uzay' : bolum === 13 ? 'ipek' : bolum === 12 ? 'kampus' : bolum === 11 ? 'sato' : bolum === 9 ? 'ejderha' : bolum === 8 ? 'cadi' : bolum === 7 ? 'kar' : bolum === 6 ? 'senlik' : bolum === 5 ? 'volkan' : bolum === 4 ? 'deniz' : bolum === 3 ? 'bulut' : bolum === 2 ? 'gol' : null; sh.uykuK = bolum === 16 ? 'p_yn_final_uyku' : bolum === 15 ? 'p_yn_uyku' : bolum === 14 ? 'p_uz_uyku' : bolum === 13 ? 'p_ip_uyku' : bolum === 12 ? 'p_q_uyku' : bolum === 11 ? 'p_s_uyku' : bolum === 9 ? 'p_e_uyku' : bolum === 8 ? sh8Harf('p_') + 'uyku' : bolum === 7 ? sh7Harf('p_') + 'uyku' : bolum === 6 ? 'p_f_uyku' : bolum === 5 ? 'p_v_uyku' : bolum === 4 ? 'p_i_uyku' : bolum === 3 ? 'p_b_uyku' : 'p_y_uyku';
+    sh.dan = sh.mod === 'secim' || kisa; sh.kisa = kisa; sh.fon = bolum === 16 ? 'mutfak' : bolum === 15 ? 'yun' : bolum === 14 ? 'uzay' : bolum === 12 ? 'kampus' : bolum === 11 ? 'sato' : bolum === 9 ? 'ejderha' : bolum === 8 ? 'cadi' : bolum === 7 ? 'kar' : bolum === 6 ? 'senlik' : bolum === 5 ? 'volkan' : bolum === 4 ? 'deniz' : bolum === 1 ? 'orman' : bolum === 3 ? 'bulut' : 'gol'; sh.secBitti = null;
+    sh.tema = bolum === 16 ? 'mutfak' : bolum === 15 ? 'yun' : bolum === 14 ? 'uzay' : bolum === 12 ? 'kampus' : bolum === 11 ? 'sato' : bolum === 9 ? 'ejderha' : bolum === 8 ? 'cadi' : bolum === 7 ? 'kar' : bolum === 6 ? 'senlik' : bolum === 5 ? 'volkan' : bolum === 4 ? 'deniz' : bolum === 3 ? 'bulut' : bolum === 2 ? 'gol' : null; sh.uykuK = bolum === 16 ? 'p_yn_final_uyku' : bolum === 15 ? 'p_yn_uyku' : bolum === 14 ? 'p_uz_uyku' : bolum === 12 ? 'p_q_uyku' : bolum === 11 ? 'p_s_uyku' : bolum === 9 ? 'p_e_uyku' : bolum === 8 ? sh8Harf('p_') + 'uyku' : bolum === 7 ? sh7Harf('p_') + 'uyku' : bolum === 6 ? 'p_f_uyku' : bolum === 5 ? 'p_v_uyku' : bolum === 4 ? 'p_i_uyku' : bolum === 3 ? 'p_b_uyku' : 'p_y_uyku';
     shOlc(); sh.mod = 'giris'; sh.t = 0; sh.nefesFaz = 0;  sh.kirpK = 0; sh.kalkis = null; sh.bitti = bitince; sh.atla = -1; sh.sesler = {}; sh.nefesN = -1; sh.zz.length = 0; sh.tam = false;
     sh.anlar = {}; sh.parca.length = 0; sh.camOturdu = 0; sh.izlendi = 0;
     sh.gBolum = bolum; sh.atlanabilir = shDahaOnce(bolum);   // atla düğmesi: bu rüya daha önce oynandıysa (her bölümde)

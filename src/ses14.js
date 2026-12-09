@@ -1,6 +1,6 @@
 /* Annemle Yıldız Yolculuğu: kısa, geçerli ve seyrek konuşmalar.
    SES ortak ses bağlamı/sırasını kullanır. Yeni zamanlayıcı veya ses bağlamı yok.
-   B12/B13'te yalnız beş yeni oyuncak ipucu; eski konuşmalar korunur. */
+   Kampüs rüyasındaki kayık için ekmek sepeti ipucunu da yönetir. */
 'use strict';
 const SES14=(()=>{
   const asked=Object.create(null),heard=Object.create(null),plans=[];
@@ -8,7 +8,6 @@ const SES14=(()=>{
   const HELP=TOY.map(row=>row.map(k=>k+'_yardim'));
   const lessons=new WeakMap(),lessonForKey=Object.create(null);
   const ARRIVE=['','p_uz_ay','p_uz_mars','p_uz_jupiter','p_uz_uranus'];
-  const EXTRA={nest:'p_ip_oyuncak_yuva',rain:'p_ip_oyuncak_yagmur',music:'p_ip_oyuncak_muzik',ball:'p_ip_oyuncak_top'};
   let clock=0,lastEnd=-100,scan=0,boat=null,boatT=0,activeLesson=null;
   const bn=()=>typeof BOLUM_NO==='number'?BOLUM_NO:0;
   const dur=()=>typeof DURUM==='string'?DURUM:'';
@@ -37,7 +36,6 @@ const SES14=(()=>{
   function region(){if(typeof dn14Region==='function')return dn14Region(P.x);const x=P.x/40;return x<180?0:x<570?1:x<990?2:x<1380?3:x<1770?4:0;}
   function gecerli(k,o){
     if(k==='p_q_ekmek')return bn()===12&&playing()&&P.ucus===boat&&boat&&boat.k&&boat.k.faz==='yol'&&!(typeof V12!=='undefined'&&V12.ekmek>0);
-    if(/^p_ip_oyuncak_/.test(k))return bn()===13&&nearToy(o)&&!P.ucus&&!(typeof V13!=='undefined'&&V13.final);
     if(!/^(?:p|an|a)_uz_/.test(k)||bn()!==14)return false;
     if(k==='p_uz_uyku')return dur()==='giris';
     if(k==='p_uz_sabah')return dur()==='final'||dur()==='son';
@@ -75,13 +73,11 @@ const SES14=(()=>{
   function clearPlans(test){for(let i=plans.length-1;i>=0;i--)if(test(plans[i]))plans.splice(i,1);}
   function quiet(){return typeof SES!=='undefined'&&SES.soyle&&!SES.konusuyor()&&!SES.sira().length&&clock>=lastEnd+1.2;}
   function adim(dt){
-    if(![12,13,14].includes(bn())||!Number.isFinite(dt)||dt<=0||typeof document!=='undefined'&&document.hidden)return;
+    if(![12,14].includes(bn())||!Number.isFinite(dt)||dt<=0||typeof document!=='undefined'&&document.hidden)return;
     if(!playing())return;clock+=Math.min(dt,.1);scan+=Math.min(dt,.1);if(scan<.25)return;scan=0;
     if(bn()===12){
       if(P.ucus&&P.ucus.k&&P.ucus.k.faz==='yol'){if(boat!==P.ucus){boat=P.ucus;boatT=0;}boatT+=.25;if(boatT>=4)plan('p_q_ekmek',0,null,25);}
       else boatT=0;
-    }else if(bn()===13&&!P.ucus&&!(typeof V13!=='undefined'&&V13.final)&&typeof NESNELER!=='undefined'){
-      for(const o of NESNELER)if(o.tip==='k13Oyuncak'&&nearToy(o)){const k=EXTRA[o.kind||o.zkind];if(k)plan(k,0,o,25);}
     }else if(bn()===14&&activeLesson){
       if(nearToy(activeLesson)&&!P.ucus)stuckHint(activeLesson);
       else clearPlans(q=>miniKey(q.k)&&q.o===activeLesson);
@@ -92,7 +88,7 @@ const SES14=(()=>{
     const q=plans.splice(i,1)[0];asked[q.k]=true;SES.soyle(q.k,{oncelik:/^a_/.test(q.k)?3:2,o:q.o});
   }
   OLAY.on('konusma',e=>{
-    if(![12,13,14].includes(bn())||!e||!e.anahtar)return;lastEnd=clock+Math.max(0,e.sure||0);heard[e.anahtar]=true;
+    if(![12,14].includes(bn())||!e||!e.anahtar)return;lastEnd=clock+Math.max(0,e.sure||0);heard[e.anahtar]=true;
     if(bn()!==14)return;
     const o=lessonForKey[e.anahtar];if(o){const l=lesson(o);if(e.anahtar.endsWith('_yardim'))l.helpHeard=true;else{l.introHeard=true;l.lastProgress=clock;}}
     if(e.anahtar==='p_uz_giris')plan('p_uz_amac',(e.sure||5)+1.6,null,40);

@@ -1,11 +1,11 @@
 # Bölüm 3 — "Bulut Ülkesi" sözleşmesi (gece çalışması, 13→14 Ekim; lead yazdı)
 
-Kalite referansı: Bölüm 1 ve 2 (src/dunya.js, dunya2.js, pofuduk.js, yildiz.js, takim.js). 5 yaş: korkutucu hiçbir şey yok, kaybetmek yok,
+Kalite referansı: Işık Ormanı (dunya.js, pofuduk.js, sarki.js). 5 yaş: korkutucu hiçbir şey yok, kaybetmek yok,
 Feza okuma bilmiyor (hiçbir şey yazıya dayanmaz; Pırıl'ın sesi + el/ışık ipuçları). Ori havası (≈%75) + biraz Gris. iPad'de 60 fps.
-Bütün genel kurallar: src/SPEC.md + src/BOLUM2.md (aynı mimari; Bölüm 2 nasıl eklendiyse Bölüm 3 de öyle eklenir).
+Ortak çizim, oynanış ve bölüm seçimi kuralları [SPEC.md](SPEC.md) içinde yer alır.
 
 ## Hikâye
-Üçüncü gece rüyası GÜN DOĞUMUNDA geçer (Bölüm 1 gece, Bölüm 2 yıldızlı gece). Bulut Ülkesi: pembe, şeftali, altın, lila bulutlar.
+Bulut Ülkesi rüyası GÜN DOĞUMUNDA geçer. Bulut Ülkesi: pembe, şeftali, altın, lila bulutlar.
 Gökkuşağı kaybolmuş: gökkuşağını taşıyan 7 **Bulut Kuzucuğu** renklerini kaybetmiş, gri ve üzgün, dağılmışlar. Pırıl: "Gökkuşağı kaybolmuş!
 Bulut Kuzucukları renklerini kaybetmiş. Hadi onları bulalım!" Feza her kuzucuğa dokununca (sarılma anı) kuzucuk gökkuşağı rengine
 bürünür (sırayla kırmızı, turuncu, sarı, yeşil, mavi, lacivert, mor — kaçıncı bulunduysa o renk), sevinçle zıplar ve Feza'nın peşine takılır.
@@ -35,20 +35,20 @@ Düşmek: bulutların altı boşluk; düşen Feza'yı Pırıl geri taşır (mevc
 | `piril.js` | PIRIL | `dr*` | Pırıl cilası + Bölüm 3 rehberliği + `pirilCizPoz` yeni poz `'binek'` (büyük uçan Pırıl, sırtı Feza'ya koltuk) |
 | `pofuduk.js` | POF | `pf*` | Bölüm 1-2 Pofuduk cilası (ikinci iş) |
 | `oyun.js`, `ortak.js`, `arayuz.js`, `index.html`, `sw.js` | CORE | `om*`, `ui*` | Bölüm 3 tesisatı (aşağıda) + genel oyun hissi |
-| `bolum.js`, `bolum2.js`, `yildiz.js`, `takim.js`, `sarki.js` | LEVEL12 | mevcut | Bölüm 1-2 oynanış/akış cilası, mini oyunlar, kaplumbağa |
-| `dunya.js`, `dunya2.js` | WORLD12 | `dn*`, `dn2*` | Bölüm 1-2 dünya sanatı cilası |
+| `bolum.js`, `sarki.js` | LEVEL12 | mevcut | Işık Ormanı oynanışı ve şarkı etkinliği |
+| `dunya.js` | WORLD12 | `dn*` | Işık Ormanı dünya çizimi |
 
 ## CORE sözleşmesi (KESİN; herkes buna göre yazar)
 - `BOLUM_NO` 1|2|3 (index.html, lead yaptı): `?bolum=3` ya da `sessionStorage 'fezaIsikSec'='3'` + yenileme. Yalnız `bolum3.js` yüklenir.
   Yeni dosyalar `dunya3.js bulut.js kuzu.js sekil.js ucus.js` HER bölümde yüklenir (takim.js'ten sonra, muzik.js'ten önce): yükleme anında
   yalnız tanım + `TUR.kaydet` yapar; Bölüm 1/2'yi ASLA etkilemez. `bolum3.js` bu dosyalardan ÖNCE yüklenir: yalnız `nesne(...)` ile veri üretir.
-- `bolum3.js` Bölüm 2 ile aynı adları sağlar (`ROWS COLS grid ground plat topOf cell yuzey nx nesne BOLUM FLOWERS TREE`); `BOLUM.gollar=[]`, `TREE=null`.
+- `bolum3.js` ortak bölüm arayüzünü sağlar (`ROWS COLS grid ground plat topOf cell yuzey nx nesne BOLUM FLOWERS TREE`); `BOLUM.gollar=[]`, `TREE=null`.
   Ek: `BOLUM.gokkusagi = {x, y}` (final tepesi), `BOLUM.ucus = {x0, x1, yUst, yAlt}` (uçuş koridoru, dünya koordinatı).
 - Çizim yönlendirme (`oyun.js omDr`): BOLUM_NO==3 iken `dn3Background dn3World dn3Foreground dn3Motes dn3Petals dn3Vignette` (dn2 ile aynı imzalar);
   yoksa güvenli yedek (arka plan düz şafak rengi `#f3b8a8`). `dn3Isit()` Bölüm 3 sayfasında her karede (true dönene kadar) çağrılır.
 - Sayaçlar: `SAYAC.kuzu` / `SAYAC.kuzuTop` (CORE, `OLAY 'kuzu'` ile artar; kuzuTop = `tip==='kuzu'` sayısı). `tohum` aynen (isteğe bağlı).
 - `HEDEF()` Bölüm 3: renklenmemiş en yakın `kuzu` (`!o.done`); hepsi tamamsa `ucusKapisi` (uçuş bitmemişse), sonra `gokkusagi`.
-- Final: `gokkusagi` türü animasyonun SONUNDA `OLAY.emit('gokkusagiTamam', o)` yayınlar → CORE ≈2 sn sonra `finaleGec()` (Bölüm 2'deki `hayvanUyandi` gibi).
+- Final: `gokkusagi` türü animasyonun SONUNDA `OLAY.emit('gokkusagiTamam', o)` yayınlar → CORE ≈2 sn sonra `finaleGec()`.
   `gokkusagi` yalnız `SAYAC.kuzu >= SAYAC.kuzuTop` iken ve Feza tepeye geldiğinde başlar (kuzucuklar Feza'yı takip ettiği için hepsi oradadır).
 - **Uçuş kancası:** `P.ucus` (null | nesne). UCUS ajanı uçuşu başlatınca `P.ucus = o` koyar; CORE `stepPlayer` içinde `P.ucus` doluysa normal fiziği
   ATLAR ve her adımda `o.adim(dt, girdi)` çağırır (`girdi = {eksenY: -1..1, eksenX, basili, hedefY (dünya y ya da null)}`: parmak basılıysa
@@ -58,7 +58,7 @@ Düşmek: bulutların altı boşluk; düşen Feza'yı Pırıl geri taşır (mevc
   Kamera: uçuşta CORE kamerayı `BOLUM.ucus` koridoruna göre Feza'yı ekranın sol üçte birinde tutacak biçimde izler (ileri bakış).
 - Seçim ekranı: 3 seçenek `{id:3, ikon:'bulut'}`; id 3 → `sessionStorage 'fezaIsikSec'='3'` + yenileme → `SAHNE.giris(bitti, {bolum:3, kisa:true})`.
 - Arayüz sayacı: Bölüm 3'te çiçek/yıldız yerine kuzucuk simgesi; sonuç kartı kuzucuk + tohum. Bitiş: `omTamamYaz(3)`.
-- Fizik: Bölüm 2'nin affedici ayarları Bölüm 3'te de (coyote/tampon/kenar yardımı).
+- Fizik: Zıplamada kenar payı, tuş tamponu ve kenar yardımı kullanılır.
 - Test bayrakları: `?sessiz&atla&bolum=3`, `?sessiz&bolum=3&uyku` (kısa giriş). `window.OYUN` kancaları aynı.
 
 ## Türlerin olayları / sesleri (SES ajanı bunları dinler; AU.sfx adı yoksa sessiz geçilir)
@@ -77,10 +77,12 @@ Düşmek: bulutların altı boşluk; düşen Feza'yı Pırıl geri taşır (mevc
 - Güvenli çalışma: düzenlemeden önce dosyayı oku; büyük değişikliği scratch kopyada (kendi dizinin) yapıp test et, canlı dosyaya yazmadan önce canlı dosyanın
   değişmediğini kontrol et. Sözdizimi hatası tüm oyunu bozar: her yazımdan sonra `node --check dosya.js`.
 - Test: kendi portunla `python -m http.server` (proje kökünden) + Playwright gerçek Chrome (`channel="chrome"`, headless), URL'de HER ZAMAN `?sessiz`. `pkill` KULLANMA.
-  Konsol hatası = 0 olmalı. Bölüm 1 (`?sessiz&atla`) ve Bölüm 2 (`?sessiz&atla&bolum=2`) bozulmamalı.
+  Konsol hatası = 0 olmalı. Bölüm 1 (`?sessiz&atla`) ve Bulut Ülkesi (`?sessiz&atla&bolum=3`) bozulmamalı.
 - Eşzamanlı çalışılıyor: başka ajanın dosyası yarım olabilir; ihtiyacın olan işlev yoksa `typeof x==='function'` ile koru ve kendi işini ayrı doğrula.
 - Performans: iPad 60 fps. Büyük gradyan/tuvalleri önbelleğe al, kare başına `ctx.filter`/`shadowBlur` yok, az bellek ayırma.
 - Sonunda kısa rapor: ne yaptın, hangi API'yi kullandın/sağladın, başka sahiplerden isteklerin. Bu dosyaya kendi bölümünü EKLE (başlık: `## <SAHİP> notları`).
+
+> Aşağıdaki notlar geliştirme turlarının tarihçesidir. Yıldız Gölü ile Şenlik Kalesi o sürümlerde yer alıyordu. Bugünkü dosya ve test yolları yukarıdaki bölüm sözleşmesindedir.
 
 ## PIRIL notları
 - **`P.ucus` doluyken** `drawDragon` hiçbir şey çizmez (erken dönüş); `stepDragon` Pırıl'ı her karede Feza'nın konumunda tutar (mod 'follow', iz/parçacık/yol

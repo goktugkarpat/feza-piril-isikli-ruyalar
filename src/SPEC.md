@@ -108,12 +108,11 @@ Some sleep too deeply to be stomped awake: only the light song (sarki.js, option
 The Big Pofuduk is the eldest and guardian of the Light Tree: wake him and the tree lights.
 Voice lines carrying this story: `p_uyan`, `p_uyuyor`, `p_uyandi`, `p_buyuk`, `p_sarki1..3` (the song lines play once per session).
 
-## Bölüm 2 (Yıldız Gölü)
-`BOLUM_NO` (1|2) `index.html`'de belirlenir ve yalnız `bolum.js` ya da `bolum2.js` yüklenir; çizimler `oyun.js` içinde `omDr` ile `dunya.js` ya da `dunya2.js`'e yönlenir. Tüm sözleşme: `src/BOLUM2.md`.
-Test bayrakları: `?sessiz`, `?atla`, `?bolum=1|2`, `?nogecis`, `?altyazi`.
+## Rüya seçimi ve bölüm kimlikleri
 
-Tur 3: başlık = seçim sahnesi; `OLAY` akışı: `SAHNE.secim(secenekler, onSec)` → `onSec(id)` (1: `begin()`, 2: sessionStorage 'fezaIsikSec'=2 + yenileme → `SAHNE.giris(bitti, {bolum:2, kisa:true})`). Bölüm bitince `finaleGec()` 'fezaIsikTamam'a bölüm no yazar. Bölüm 1→2 geçiş sinematiği kaldırıldı.
+Rafın sunduğu rüyaların kalıcı kimlikleri `index.html` içindeki `BOLUM_SECENEKLERI` dizisinde tanımlanır. Raftaki sıra değişse de kayıtlar ve doğrudan bağlantılar aynı kimliği kullanır. Seçim odası ilk bölümün haritasıyla açılır. Diğer bir kavanoza dokunulunca seçilen kimlik `fezaIsikSec` ile aktarılır ve ilgili bölüm yüklenir. Rüya sonunda `fezaIsikTamam` kaydı güncellenir. Artık sunulmayan bir kimliğe ait bağlantı seçim odasını açar.
 
+Bulut Ülkesi örneği için [bölüm sözleşmesine](BOLUM3.md) bakın. Bölümü doğrudan denemek için `?sessiz&atla&bolum=3` kullanılır.
 
 ## Bölüm 4 (İnci Denizi)
 `index.html` yalnız `bolum4.js` haritasını seçer; çizimler `dunya4.js` içindeki `dn4*` işlevlerine yönlenir.
