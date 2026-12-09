@@ -16,6 +16,8 @@
   const eller={tur:'',sure:0,yog:0,ac:0}, calismaPozu={};
   let zaman=0,hazir=false,basamak=null;
   const koltuk = {tip:'k16AileSofrasi',adim(){P.vx=0;P.vy=0;P.ground=true;}};
+  // Sabah sahnesi gelene dek sarılma pozu Feza'nın ve Pırıl'ın çizimini devralır.
+  OLAY.on('durum',durum=>{if(durum==='son' && P.ucus===koltuk)P.ucus=null;});
 
   function kur() {
     zaman=0;hazir=true;basamak=null;
@@ -83,7 +85,6 @@
       D.x=hatira.pirilX;D.y=hatira.pirilY;
       if(t>=17) {
         hatira.bitti=true;
-        if(P.ucus===koltuk)P.ucus=null;
         P.safeX=P.x;P.safeY=P.y;
         OLAY.emit('mutfakSabah16');
       }
@@ -212,7 +213,7 @@
     }
   }
   function ciz(tm) {
-    if(!hazir || hatira.bitti) return;
+    if(!hazir || (hatira.bitti && DURUM==='son')) return;
     basamakCiz();
     biCiz.poz=kopek.poz;biCiz.yon=kopek.yon;biCiz.yw=kopek.yw;
     biCiz.faz=.85;biCiz.kuyruk=etkinlik.sure>0||hatira.basladi?1:.72;
@@ -238,7 +239,7 @@
   }
   // Kalça ve omuzlarla aynı yerel dönüşümde; eller, baş ve saç üst katmandan geçer.
   function onluk(c,on,R,tm) {
-    if(DURUM!=='oyun' && DURUM!=='mola')return;
+    if(DURUM!=='oyun' && DURUM!=='mola' && !(DURUM==='final' && hatira.basladi))return;
     const es=R.breath||0,etek=Math.sin(tm*6)*Math.min(.7,Math.abs(P.vx||0)/230);
     c.save();c.scale(on?1:.88,1);c.translate(on?0:1,es*-.13);
     c.lineCap='round';c.lineJoin='round';c.strokeStyle='#f8ce99';c.lineWidth=.82;
