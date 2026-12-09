@@ -23,7 +23,7 @@
    Yalnız BOLUM_NO===15 iken (ya da deneme sayfasında window.BI15_DENEME varken) tanımlanır. Karede yeni nesne üretmez. */
 'use strict';
 (function () {
-  if (!((typeof BOLUM_NO !== 'undefined' && BOLUM_NO === 15) || window.BI15_DENEME)) return;
+  if (!((typeof BOLUM_NO !== 'undefined' && (BOLUM_NO === 15 || BOLUM_NO === 16)) || window.BI15_DENEME)) return;
 
   // ── renkler ──
   const BI15_TUY = '#67432f', BI15_TUY_K = '#55372a', BI15_TUY_A = '#7f5741', BI15_KULAK = '#573929', BI15_AGIZ = '#7a553c',
@@ -527,6 +527,7 @@
     const u = R.uyu;
     c.save(); c.translate(0, R.gy * 0.5);
     if (u) {
+      const sevin=bi15Sin(o.ruya||0), pati=Math.sin(t*10)*sevin;
       // kıvrılmış uyku: yuvarlak gövde, baş patilerin üstünde, kuyruk öne sarılı
       c.fillStyle = BI15_TUY; c.strokeStyle = BI15_CIZGI; c.lineWidth = 0.9;
       c.beginPath(); c.ellipse(-4, -15 - R.gy * 0.3, 31, 15 + R.gy * 0.25, 0, Math.PI, BI15_2PI); c.quadraticCurveTo(27, 0, -4, 0); c.quadraticCurveTo(-35, 0, -35, -15); c.closePath(); c.fill(); c.stroke();
@@ -534,12 +535,12 @@
       c.strokeStyle = BI15_CIZGI; c.lineWidth = 0.9;
       bi15OvK(c, -16, -8, 11, 8, 0.2, BI15_TUY);   // but
       // kuyruk önden sarılı
-      c.fillStyle = BI15_TUY; c.beginPath(); c.moveTo(-26, -2); c.quadraticCurveTo(-6, 4, 16, 0); c.quadraticCurveTo(-6, -4, -26, -6); c.closePath(); c.fill(); c.stroke();
+      c.fillStyle = BI15_TUY; c.beginPath(); c.moveTo(-26, -2); c.quadraticCurveTo(-6, 4-3*pati, 16, -7*pati); c.quadraticCurveTo(-6, -4-3*pati, -26, -6); c.closePath(); c.fill(); c.stroke();
       // ön patiler
       bi15OvK(c, 30, -2.5, 7, 3, 0, BI15_TUY); bi15OvK(c, 34, -1.5, 7, 3, 0, BI15_TUY);
       // bandana boyunda, başın altında görünür
       c.save(); c.translate(-12, 22); c.scale(0.85, 0.85); bi15Bandana(c); c.restore();
-      c.save(); c.translate(16, -16); c.rotate(0.38); bi15Bas(c, t, o); c.restore();
+      c.save(); c.translate(16, -16-3*sevin); c.rotate(0.38-.12*sevin); bi15Bas(c, t, o); c.restore();
       c.restore(); return;
     }
     // sfenks yatışı: gövde yerde, ön ayaklar öne uzanmış, baş dik
@@ -638,6 +639,7 @@
     c.restore();
   };
   const BI15_VARS = { poz: 'dur', yon: 1, kuyruk: 0.7, agiz: null, yumakRenk: '#ff7aa8', faz: 0, ipRenk: '#ff8fb8' };
+  if (typeof BOLUM_NO!=='undefined' && BOLUM_NO===16) return;
 
   // ── eşlik davranışı ──
   const st = { sahip: null, cizme: false, hazir: false, x: 0, y: 0, vx: 0, yon: 1, poz: 'dur', t: 0, fYon: 1, fV: 0, sonPX: NaN, durSure: 0,

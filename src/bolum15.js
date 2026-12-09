@@ -85,19 +85,27 @@ const YUN15 = (() => {
     const ad = tur === 'bas' ? 'dokun' : tur === 'surukle' ? 'surukle' : 'birak';
     let yut = false;
     for (const d of DURAKLAR) {
-      if (typeof d[ad] !== 'function' || NOKTA.x < d.x0 * T - 300 || NOKTA.x > d.x1 * T + 300) continue;
+      if (typeof d[ad] !== 'function') continue;
+      // İlk dokunuş durağın içinde olmalı. Sürüklenen yama, yumak veya kuzu
+      // parmağını kendi kimliğiyle izler; dışarıda bırakılınca da bırakmayı alır.
+      if (tur === 'bas' && (NOKTA.x < d.x0 * T - 300 || NOKTA.x > d.x1 * T + 300)) continue;
       if (ac(d, ad, NOKTA.x, NOKTA.y, NOKTA.id) === true) { yut = true; break; }
     }
     // dünyanın kendi tepkileri (ponpon ağaç, bulut, ponpon, düğme, yumak) EN SONDA denenir ve olayı ASLA yutmaz:
     // çocuk yürümek için parmağını bastığında süse denk gelse de Feza yine yürür (süs yalnız tepki verir).
     if (!yut && tur === 'bas' && typeof YUN.dunyaDokun === 'function') { try { YUN.dunyaDokun(NOKTA.x, NOKTA.y); } catch (err) { if (typeof omHataBildir === 'function') omHataBildir('yun15.dunyaDokun', err); } }
-    if (yut) { if (e.cancelable) e.preventDefault(); e.stopPropagation(); }
+    if (yut) {
+      if (tur === 'bas') { try { cv.setPointerCapture(e.pointerId); } catch (_) {} }
+      if (e.cancelable) e.preventDefault();
+      e.stopPropagation();
+    }
   }
   if (typeof BOLUM_NO !== 'undefined' && BOLUM_NO === 15) {
     addEventListener('pointerdown', e => dokunmaOlayi('bas', e), true);
     addEventListener('pointermove', e => dokunmaOlayi('surukle', e), true);
     addEventListener('pointerup', e => dokunmaOlayi('birak', e), true);
     addEventListener('pointercancel', e => dokunmaOlayi('birak', e), true);
+    addEventListener('lostpointercapture', e => dokunmaOlayi('birak', e), true);
     // Final: final15.js işi bitince OLAY.emit('yunFinalBitti') → sabah finali (oyun.js'in kendi akışı)
     OLAY.on('yunFinalBitti', () => { if (typeof omFinalPlanla === 'function') omFinalPlanla(2); });
   }
@@ -113,6 +121,26 @@ const YUN15 = (() => {
   return YUN;
 })();
 window.YUN15 = YUN15;
+
+// Pırıl'ın ışığı, uzun yürüyüşte gerçekten karşılaşılacak bir sonraki oyuncağa uzanır.
+YUN15.hedef = function () {
+  const sol = P.x - 65;
+  let yakin = null;
+  function ekle(x,y,tip) {
+    if (x >= sol && (!yakin || x < yakin.x)) yakin = {x,y,tip};
+  }
+  for (const o of NESNELER) {
+    if (o.tip === 'k15Ponpon' || o.tip === 'k15Yumak' || (o.tip === 'k15Dugme' && !o.oruldu)) ekle(o.x,o.y,o.tip);
+  }
+  if (window.KP15T) for (const v of KP15T.vadi) if (!v.tamam) ekle(v.yx,720,'k15Orgu');
+  if (window.KUZU15) for (const k of KUZU15.liste()) if (k.durum === 'otla' || k.durum === 'uyu') ekle(k.x,k.y,'k15Kuzu');
+  if (window.BO15 && ['bekle','kovala','sarma','dolanmis'].includes(BO15.D.asama)) for (const d of BO15.DUGUM) if (!d.cozuk) ekle(d.gx,d.gy+40,'k15Dugum');
+  if (!V15.yelekRenk) ekle(958*T,720,'k15Yelek');
+  if (window.CICEK15) for (const c of CICEK15.cicekler) if (!c.acik) ekle(c.x,760-c.boy,'k15Cicek');
+  if (window.KAYDIRAK15) ekle(KAYDIRAK15.RS, KAYDIRAK15.kurY(KAYDIRAK15.RS),'k15Kaydirak');
+  if (!V15.balon) ekle(nx(1505),720,'k15Balon');
+  return yakin || BOLUM.final;
+};
 
 // ── Durak 1: Yumak Tepeleri ──
 // Ponpon ağaçlar ve çalılar (yalnız süs; rüzgârda sallanır). renk: 0 lavanta, 1 nane, 2 somon, 3 hardal

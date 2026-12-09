@@ -240,7 +240,7 @@ const ARAYUZ = (() => {
   // Bölüm 12: zıplama düğmesi Feza'nın ya da arkasından yürüyen annenin üzerine gelirse çizimi hafiflet (ikisi de görünsün);
   // konumu ve cömert dokunma alanı değişmez. Ölçüm CSS pikselinde; karakterler ayak tabanından yukarı bir kutu sayılır.
   function dugmePortreAyar(dt) {
-    if ((BOLUM_NO !== 12 && BOLUM_NO !== 14) || typeof P === 'undefined' || typeof cam === 'undefined' ||
+    if (typeof P === 'undefined' || typeof cam === 'undefined' ||
         !(S > 0) || !(DPR > 0) || !GIRDI.dugme || !Number.isFinite(dt)) { dugmePortreA = 1; return 1; }
     const d = GIRDI.dugme, scale = S / DPR;
     if (!Number.isFinite(cam.x) || !Number.isFinite(cam.y) || !Number.isFinite(d.x) || !Number.isFinite(d.y) || !Number.isFinite(d.r)) { dugmePortreA = 1; return 1; }
@@ -251,7 +251,7 @@ const ARAYUZ = (() => {
       return clamp((d.r + 18 - Math.hypot(d.x - nx, d.y - ny)) / 36, 0, 1);
     };
     let overlap = ortu(Number.isFinite(P.rx) ? P.rx : P.x, Number.isFinite(P.ry) ? P.ry : P.y, 20, 95);
-    if (typeof ANNE12 !== 'undefined' && ANNE12 && ANNE12.hazir) overlap = Math.max(overlap, ortu(ANNE12.x, ANNE12.y, 30, 200));
+    if (BOLUM_NO === 12 && typeof ANNE12 !== 'undefined' && ANNE12 && ANNE12.hazir) overlap = Math.max(overlap, ortu(ANNE12.x, ANNE12.y, 30, 200));
     if (BOLUM_NO === 14 && window.AILE14 && AILE14.state) {
       const mother = AILE14.state();
       if (mother && mother.hazir && !mother.ship) overlap = Math.max(overlap, ortu(mother.x, mother.y, 36, 155));
@@ -945,14 +945,15 @@ const ARAYUZ = (() => {
     // çok simge varsa adım kısalır: düğme en geç ~5 sn'de gelir
     const olay = [], adim = clamp(3.2 / Math.max(1, satir.reduce((n, q) => n + q.dolu, 0)), 0.08, 0.2); let t = 0.9;
     satir.forEach((sat, si) => { olay[si] = []; for (let i = 0; i < sat.dolu; i++) { olay[si].push({ t, ses: i % 2 === 0 || adim > 0.15 }); t += adim; } t += sat.yeniTur ? 0.15 : 0.05; });
-    son = { t0: now, satir, olay, dugmeT: t + 0.5, calindi: new Set() };
+    son = { t0: now, satir, olay, dugmeT: t + 0.5, calindi: new Set(),
+      teller: [], vurus: [-10, -10, -10], ipekNota: 0, hatiraT: -10, calinan: 0 };
   }
   function baslikKucuk() {
     if (C.sonBaslik) return C.sonBaslik;
     const fs = Math.round(Math.min(H * 0.06, W * 0.055)), h = Math.ceil(fs * 2);
     const c = tuval(Math.ceil(fs * 9), h), x = c.getContext('2d');
     const bn = typeof BOLUM_NO !== 'undefined' ? BOLUM_NO : 1;
-    const bas = bn === 15 ? 'Babaannemle yün ülkesinde!' : bn === 14 ? 'Yıldızlarla güzel bir yolculuk!' : bn === 13 ? 'Gökyüzü uyandı!' : bn === 12 ? 'Annemle güzel bir gün!' : bn === 11 ? 'Ay Balosu başladı!' : bn === 9 ? 'Ejderha Kalbi parladı!' : bn === 8 ? 'Balkabağı Şenliği!' : bn === 7 ? 'Kuzey ışıkları yandı!' : bn === 6 ? 'Şenlik başladı!' : bn === 5 ? 'Dağın kalbi uyandı!' : bn === 4 ? 'İnci Denizi ışıl ışıl!' : bn === 3 ? 'Gökkuşağı geldi!' : bn === 2 ? 'Gökyüzü ışıl ışıl!' : 'Orman ışıl ışıl!';
+    const bas = bn === 16 ? 'Babaannemle kahvaltı hazır!' : bn === 15 ? 'Babaannemle yün ülkesinde!' : bn === 14 ? 'Yıldızlarla güzel bir yolculuk!' : bn === 13 ? 'Gökyüzü uyandı!' : bn === 12 ? 'Annemle güzel bir gün!' : bn === 11 ? 'Ay Balosu başladı!' : bn === 9 ? 'Ejderha Kalbi parladı!' : bn === 8 ? 'Balkabağı Şenliği!' : bn === 7 ? 'Kuzey ışıkları yandı!' : bn === 6 ? 'Şenlik başladı!' : bn === 5 ? 'Dağın kalbi uyandı!' : bn === 4 ? 'İnci Denizi ışıl ışıl!' : bn === 3 ? 'Gökkuşağı geldi!' : bn === 2 ? 'Gökyüzü ışıl ışıl!' : 'Orman ışıl ışıl!';
     x.font = `400 ${fs}px ${FONT_SERIF}`;
     const w = Math.max(c.width, Math.ceil(x.measureText(bas).width + fs * 0.8)); c.width = w;
     x.textAlign = 'center'; x.textBaseline = 'middle'; x.font = `400 ${fs}px ${FONT_SERIF}`;
@@ -984,6 +985,17 @@ const ARAYUZ = (() => {
     return C[key] = { c, m };
   }
   let tekrarYer = null;
+  // Sabah kartının yıldızları üç notalı bir müzik kutusu gibi çalınır.
+  // İpek Göğü'nün tek kurdelesi aynı ezgiyi üç dokunuşta ilmek ilmek örer.
+  const hatiraIkon = [null,'orman','gol','bulut','deniz','volkan','senlik','kar','cadi','ejderha',null,'sato','kampus','ipek','uzay','yun','mutfak'];
+  function yildizaDokun(i) {
+    if (!son.teller[i] || now - son.vurus[i] < 0.12) return;
+    const nota = BOLUM_NO === 13 ? son.ipekNota++ % 3 : i;
+    sfx('sarki', { n: [74, 78, 81][nota], g: 0.8, x: (i - 1) * 0.3 });
+    son.vurus[i] = now;
+    son.calinan |= 1 << nota;
+    if (son.calinan === 7) { son.hatiraT = now; son.calinan = 0; }
+  }
   // kart: sıcak krem, yuvarlak köşe, yumuşak gölge (bir kez çizilir)
   function sonKart(w, h) {
     const key = 'kart' + Math.round(w) + 'x' + Math.round(h);
@@ -1007,7 +1019,7 @@ const ARAYUZ = (() => {
   function sonSatirlar() {   // her tür: toplam kadar yuva, toplanan kadar dolu/parlak (hiç toplanmayan tür çıkmaz)
     const say = v => Math.max(0, Math.min(40, Math.floor(v || 0)));
     const satir = [];
-    if (BOLUM_NO === 15) return satir;   // Bölüm 15: Bölüm 1'in çiçek/Pofuduk sayaçları gösterilmez (hatıra sabah odasında: battaniye, yelek, yumak)
+    if (BOLUM_NO === 16 || BOLUM_NO === 15) return satir;   // Bölüm 15: Bölüm 1'in çiçek/Pofuduk sayaçları gösterilmez (hatıra sabah odasında: battaniye, yelek, yumak)
     if (BOLUM_NO === 14) {
       const n=Math.max(0,Math.min(12,Math.floor(Number(V14.activity)||0))),groups=Math.ceil(n/UI_SATIR_EN),per=groups?Math.ceil(n/groups):0;
       for(let k=0,left=n;k<groups;k++){const m=Math.min(per,left);satir.push({tur:'yildiz',n:m,dolu:m,yeniTur:k===0,grupN:groups,ofs:n-left});left-=m;}
@@ -1114,7 +1126,7 @@ const ARAYUZ = (() => {
   }
   // kartın üst kenarının arkasından bakan iki Pofuduk (kenarın altı görünmez; minik patileri kenara tutunur)
   function bakanCiz(tm, q, L, onde) {
-    if (BOLUM_NO === 13 || BOLUM_NO === 14 || BOLUM_NO === 15) return;
+    if (BOLUM_NO === 13 || BOLUM_NO === 14 || BOLUM_NO === 15 || BOLUM_NO === 16) return;
     for (let i = 0; i < 2; i++) {
       const qi = q - i * 0.3; if (qi <= 0) continue;
       const cik = uiBack(uiSeg(qi, 0, 0.7)), s = L.boy * 1.25, yon = i ? 1 : -1, renk = i ? 2 : 1;
@@ -1138,7 +1150,7 @@ const ARAYUZ = (() => {
   }
   // tekrar düğmesinin iki yanında zıplayan iki Pofuduk (kartın dışında)
   function kutlamaCiz(tm, q, L) {
-    if (BOLUM_NO === 13 || BOLUM_NO === 14 || BOLUM_NO === 15 || q <= 0) return;
+    if (BOLUM_NO === 13 || BOLUM_NO === 14 || BOLUM_NO === 15 || BOLUM_NO === 16 || q <= 0) return;
     const taban = L.by + L.R * 0.85;
     for (let i = 0; i < 2; i++) {
       const sc = uiBack(uiSeg(q, 0.2 + i * 0.18, 0.7 + i * 0.18)); if (sc <= 0.01) continue;
@@ -1179,8 +1191,9 @@ const ARAYUZ = (() => {
       const ra = uiEase(uiSeg(u - ev0.t, -0.3, 0.3)); if (ra <= 0.01) return;
       let enCok = 0; for (let k = si; k < si + sat.grupN; k++) enCok = Math.max(enCok, son.satir[k].n);
       const w = (enCok - 1) * ara + boy * 1.3, y0 = ky + L.sy[si] - boy * 0.62, y1 = ky + L.sy[si + sat.grupN - 1] + boy * 0.62;
-      g.globalAlpha = ra; g.fillStyle = `rgba(${UI_RAF[sat.tur]},0.13)`; rr(g, kx - w / 2, y0, w, y1 - y0, boy * 0.62); g.fill();
-      g.strokeStyle = `rgba(${UI_RAF[sat.tur]},0.3)`; g.lineWidth = Math.max(1, boy * 0.025); g.stroke(); g.globalAlpha = 1;
+      const rafRengi = UI_RAF[sat.tur] || '213,186,149';
+      g.globalAlpha = ra; g.fillStyle = `rgba(${rafRengi},0.13)`; rr(g, kx - w / 2, y0, w, y1 - y0, boy * 0.62); g.fill();
+      g.strokeStyle = `rgba(${rafRengi},0.3)`; g.lineWidth = Math.max(1, boy * 0.025); g.stroke(); g.globalAlpha = 1;
     });
     // simge satırları
     son.satir.forEach((sat, si) => {
@@ -1212,7 +1225,20 @@ const ARAYUZ = (() => {
     for (let i = 0; i < 3; i++) {
       if (BOLUM_NO === 13 && i !== 1) continue;
       const q = u - yt - i * 0.18; if (q < 0) continue;
-      const sc = uiBack(uiSeg(q, 0, 0.5)), cx = kx + (i - 1) * boy * 1.4, cy = ys - (i === 1 ? boy * 0.12 : 0), r = boy * (i === 1 ? 0.66 : 0.52) * sc;
+      const age = now - son.vurus[i];
+      const bounce = age < .65 ? Math.sin(Math.PI * age / .65) * (1 - age / .65) : 0;
+      const sc = uiBack(uiSeg(q, 0, 0.5)) * (1 + .27 * bounce), cx = kx + (i - 1) * boy * 1.4, cy = ys - (i === 1 ? boy * 0.12 : 0) - boy * .23 * bounce, r = boy * (i === 1 ? 0.66 : 0.52) * sc;
+      const tel = son.teller[i] || (son.teller[i] = {});
+      tel.x = cx / DPR; tel.y = cy / DPR; tel.r = Math.max(22, boy * .75 / DPR);
+      if (age < .85) {
+        g.save(); g.strokeStyle = ['#c78638','#9873be','#5383a7'][i];
+        g.lineWidth = Math.max(1, boy * .055); g.globalAlpha = .8 * (1 - age / .85);
+        g.beginPath(); g.ellipse(cx, cy, boy * (.65 + age * .8), boy * (.55 + age * .65), 0, 0, 2*Math.PI); g.stroke();
+        const nx = cx + boy * (.32 + age * .25), ny = cy - boy * (.36 + age * .46);
+        g.fillStyle = g.strokeStyle; g.beginPath(); g.ellipse(nx,ny,boy*.09,boy*.062,-.38,0,Math.PI*2); g.fill();
+        g.lineWidth = Math.max(1,boy*.034); g.beginPath(); g.moveTo(nx+boy*.075,ny); g.lineTo(nx+boy*.075,ny-boy*.23);
+        g.quadraticCurveTo(nx+boy*.19,ny-boy*.21,nx+boy*.18,ny-boy*.14); g.stroke(); g.restore();
+      }
       if (q < 0.05 && !son.calindi.has('y' + i)) { son.calindi.add('y' + i); if (i === 1) sfx('bloom', 1); }
       g.save(); g.translate(cx, cy); g.rotate(Math.sin(tm * 1.5 + i) * 0.08);
       if (BOLUM_NO === 13) {
@@ -1227,6 +1253,16 @@ const ARAYUZ = (() => {
       if (q < 0.9) { g.globalCompositeOperation = 'lighter'; parilti(cx, cy, r * 2.2 * Math.sin(uiSeg(q, 0, 0.9) * Math.PI), 0.9); g.globalCompositeOperation = 'source-over'; }
     }
     dene2('kutlama', () => kutlamaCiz(tm, qk, L));
+    const hatiraYasi = now - son.hatiraT;
+    if (hatiraYasi < 2.3) {
+      const u = hatiraYasi / 2.3, r = boy * (.43 + .15 * Math.sin(Math.PI * u));
+      const x = kx + Math.min(kw*.38, boy*2.75) + Math.sin(2*Math.PI*u)*boy*.1;
+      const y = ys - boy*(.18 + .22*Math.sin(Math.PI*u));
+      g.save(); g.globalAlpha = Math.min(1, u*12, (1-u)*5);
+      g.fillStyle = '#fff4d9'; g.beginPath(); g.arc(x,y,r*1.13,0,Math.PI*2); g.fill();
+      g.strokeStyle = '#ce994c'; g.lineWidth = Math.max(1,r*.08); g.stroke();
+      shKavIkon(g,hatiraIkon[BOLUM_NO],x,y,r*.87,'#d8a6cc'); g.restore();
+    }
     // tekrar oyna düğmesi (dairesel ok), kartın alt kenarına oturur: nabız gibi atar, etrafında halkalar yayılır;
     // birkaç saniye sonra dokunan el gelir ve hep orada kalır (okuma bilmeyen için tek, açık hedef)
     const q = u - son.dugmeT;
@@ -1246,7 +1282,20 @@ const ARAYUZ = (() => {
     }
   }
   OLAY.on('dokunus', v => {
-    if (DURUM !== 'son' || !son || !tekrarYer) return;
+    if (DURUM !== 'son' || !son) return;
+    if (v && v.x != null) {
+      let sel = -1, dist = Infinity;
+      son.teller.forEach((t, i) => {
+        const d = Math.hypot(v.x - t.x, v.y - t.y);
+        if (d < t.r && d < dist) { sel = i; dist = d; }
+      });
+      if (sel >= 0) { yildizaDokun(sel); return; }
+    } else if (v && v.code) {
+      const i = ['ArrowLeft','ArrowUp','ArrowRight'].indexOf(v.code);
+      if (i >= 0) { yildizaDokun(BOLUM_NO === 13 ? 1 : i); return; }
+      if (!['Space','Enter','NumpadEnter'].includes(v.code)) return;
+    }
+    if (!tekrarYer) return;
     if (!v || v.x == null || Math.hypot(v.x - tekrarYer.x, v.y - tekrarYer.y) < tekrarYer.r) {
       if (son.cikis) return; son.cikis = true;
       // Sabah finali ile bölümden erken çıkış aynı güvenli dönüş yolunu kullanır.

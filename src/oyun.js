@@ -63,8 +63,10 @@ function omGuvenliOlc() {
 }
 function dugmeYeri() {   // CSS px; iPad'de çap ~150–184 px: Feza'nın parmağı köşeye kadar gitmiyor, düğme büyük ve biraz içeride
   omGuvenliOlc();
-  const r = clamp(Math.min(innerWidth, innerHeight) * 0.1, 60, 92);
-  GIRDI.dugme.r = r; GIRDI.dugme.x = omGuvenli.sol + r + 140; GIRDI.dugme.y = innerHeight - omGuvenli.alt - r - 60;
+  const r = clamp(Math.min(innerWidth, innerHeight) * 0.1, 48, 92);
+  GIRDI.dugme.r = r;
+  GIRDI.dugme.x = omGuvenli.sol + r + clamp(innerWidth * .28 - 75, 18, 140);
+  GIRDI.dugme.y = innerHeight - omGuvenli.alt - r - Math.min(60, innerHeight * .1);
 }
 // cömert isabet alanı: 5 yaş parmağı için düğmenin 2 katı + sol alt köşenin tamamı
 function dugmede(x, y) {
@@ -136,7 +138,7 @@ addEventListener('keydown', e => {
   if (e.target && /^(BUTTON|INPUT|SELECT|TEXTAREA|A)$/.test(e.target.tagName)) return;
   if (e.code.startsWith('Arrow') || e.code === 'Space') e.preventDefault();
   if (DURUM === 'baslik') { if (!omSecimAktif) begin(); else omSesAc(); return; }
-  if (DURUM !== 'oyun') { if (!e.repeat) OLAY.emit('dokunus', {}); return; }
+  if (DURUM !== 'oyun') { if (!e.repeat) OLAY.emit('dokunus', { code: e.code }); return; }
   if (omAcilis) omAcilis.dokundu = true;
   if (!keys[e.code] && (e.code === 'Space' || BOLUM_NO !== 4 && (e.code === 'ArrowUp' || e.code === 'KeyW'))) jumpPressed = true;
   keys[e.code] = true;
@@ -1161,6 +1163,8 @@ function omKapi() {   // uçuş kapısı (türü gerçekten yüklüyse; yoksa ye
 function omKuzuGeride(o) { const U = BOLUM.ucus, k = omKapi(); return !!(U && isFinite(U.x0) && o.x < U.x0 && (omUcusBitti || (k && (k.bitti || k.done))) && P.x > U.x0); }
 function omKapiBitti(k) { return omUcusBitti || !!(k && (k.bitti || k.done)); }
 function HEDEF() {
+  if (BOLUM_NO === 16) return !P.ucus && window.MutfakOyun16 ? (MutfakOyun16.hedef() || (MutfakOyun16.tamam ? BOLUM.final : null)) : null;
+  if (BOLUM_NO === 15) return !P.ucus && !V15.final ? YUN15.hedef() : null;
   if (BOLUM_NO === 14) return window.UZAY14 && UZAY14.hedef ? UZAY14.hedef() : null;
   if (BOLUM_NO === 13) return window.IPEK13 && IPEK13.hedef ? IPEK13.hedef() : null;
   if (omFinalPlan || P.ucus) return null;   // final yolda / uçuşta yol gösterme yok   // Bölüm 2: yıldız hayvanı uyandı, final yolda
@@ -1546,7 +1550,7 @@ function omUcusKamera(dt, snap, px, py) {
   // Bölüm 6: midilli yolculuğu (halkaMini) normal uçuş kamerası · Bölüm 8: yalnız süpürge yolculuğu uçuştur; kabak yüzü, iskelet ve kazan
   // yerinde oynanan mini oyunlardır (P.ucus ile fiziği tutsalar da kardanMini gibi normal kamera) · Bölüm 9: yalnız Büyükanne'nin sırtında yolculuk
   // (buyukanneBinis) uçuştur; meyve, uçma dersi ve pul kolyesi yerinde oynanır
-  const hw = P.ucus && !(BOLUM_NO === 15 && P.ucus.tip === 'k15Final') && !(BOLUM_NO === 5 && P.ucus.tip === 'volkanMini') && !(BOLUM_NO === 7 && P.ucus.tip === 'kardanMini') && !(BOLUM_NO === 8 && P.ucus.tip !== 'supurgeMini') && !(BOLUM_NO === 9 && P.ucus.tip !== 'buyukanneBinis') && !(BOLUM_NO === 11 && P.ucus.tip !== 'pelerinUcus') && BOLUM_NO !== 12 && BOLUM_NO !== 13 && BOLUM_NO !== 14 ? 1 : 0;   // B14 kabin/final kadrajının tek sahibi özel dikkat kutusudur.
+  const hw = P.ucus && BOLUM_NO !== 16 && !(BOLUM_NO === 15 && P.ucus.tip === 'k15Final') && !(BOLUM_NO === 5 && P.ucus.tip === 'volkanMini') && !(BOLUM_NO === 7 && P.ucus.tip === 'kardanMini') && !(BOLUM_NO === 8 && P.ucus.tip !== 'supurgeMini') && !(BOLUM_NO === 9 && P.ucus.tip !== 'buyukanneBinis') && !(BOLUM_NO === 11 && P.ucus.tip !== 'pelerinUcus') && BOLUM_NO !== 12 && BOLUM_NO !== 13 && BOLUM_NO !== 14 ? 1 : 0;   // B14 kabin/final kadrajının tek sahibi özel dikkat kutusudur.
   if (snap || !(dt > 0)) { omUc.w = hw; omUc.wv = 0; omUc.vx = 0; }
   else {
     omUc.w = clamp(omSD(omUc.w, hw, omUc.wv, hw ? 0.55 : 0.7, dt), 0, 1); omUc.wv = omSdV;
@@ -1610,6 +1614,12 @@ function stepCam(dt, snap) {
     }
   }
   omDikkatHesap(dt, snap, px, py);
+  // Dikey ekranda hem kasenin sol ucu hem de Babaanne'nin tavası aynı anda görünür.
+  const mutfakKadraj = BOLUM_NO === 16 && W < H ? Mutfak16.kamera(px) : null;
+  if (mutfakKadraj) {
+    const tezgahZoom = VH * (W/H) / 398;
+    omZ.hz = lerp(omZ.hz, Math.min(omZ.hz, tezgahZoom), mutfakKadraj.pay);
+  }
   const uw = omUcusKamera(dt, snap, px, py);
   const kw = om8KapiKamera(dt, snap);   // Bölüm 8 kapı sahnesi: yakın kadraj
   if (snap || !(dt > 0)) { omZ.z = omZ.hz; omZ.v = 0; omZ.yo = omZ.hy; omZ.yv = 0; }
@@ -1635,6 +1645,7 @@ function stepCam(dt, snap) {
     : P.f * (46 + VW * 0.17 * pfy) + sp * (64 + VW * 0.1 * pfy);   // portrede dar görüş: daha çok ileri bak (Feza kenara yapışmasın)
   omC.bak = snap ? bakHedef : lerp(omC.bak, bakHedef, 1 - Math.exp(-dt * (Math.abs(sp) > 0.3 ? 1.6 : 0.7)));
   let odak = px + omC.bak;
+  if (mutfakKadraj) odak = lerp(odak, mutfakKadraj.x, mutfakKadraj.pay);
   // bölgeye göre çerçeve: gölde karşı kıyı / nilüferler, açıklıkta Büyük Pofuduk ve ağaç görünsün
   const GL = omGollar();
   for (let i = 0; i < GL.length; i++) {
@@ -2006,6 +2017,7 @@ function omDn9Yedek(tm) { g.setTransform(1, 0, 0, 1, 0, 0); g.fillStyle = '#9fd8
 function omDn11Yedek(tm) { g.setTransform(1, 0, 0, 1, 0, 0); g.fillStyle = '#2a2158'; g.fillRect(0, 0, W, H); }   // Bölüm 11: mor-lacivert şato gecesi
 const OM_DR_ON = BOLUM_NO === 14 ? 'dn14' : BOLUM_NO === 13 ? 'dn13' : BOLUM_NO === 12 ? 'dn12' : BOLUM_NO === 11 ? 'dn11' : BOLUM_NO === 9 ? 'dn9' : BOLUM_NO === 8 ? 'dn8' : BOLUM_NO === 7 ? 'dn7' : BOLUM_NO === 6 ? 'dn6' : BOLUM_NO === 5 ? 'dn5' : BOLUM_NO === 4 ? 'dn4' : BOLUM_NO === 3 ? 'dn3' : 'dn2', OM_DR_YEDEK = BOLUM_NO === 11 ? omDn11Yedek : BOLUM_NO === 9 ? omDn9Yedek : BOLUM_NO === 8 ? omDn8Yedek : BOLUM_NO === 7 ? omDn7Yedek : BOLUM_NO === 6 ? omDn6Yedek : BOLUM_NO === 3 ? omDn3Yedek : omDn2Yedek;
 function omDr(ad) {   // çağrı anında seçilir (dunya2.js / dunya3.js sonradan tanımlanmış olabilir)
+  if (BOLUM_NO === 16) return window.MutfakResim16 && MutfakResim16[{Background:'arka',World:'zemin',Foreground:'on'}[ad]];
   if (!(BOLUM_NO >= 2 && BOLUM_NO <= 14)) { const f = globalThis[OM_DR1[ad]]; return typeof f === 'function' ? f : null; }
   const f2 = globalThis[OM_DR_ON + ad];
   if (typeof f2 === 'function') return f2;
@@ -2057,7 +2069,7 @@ let omSecimAktif = false;
 function omSecimBaslat() {
   const tamam = omTamamOku(); let son = 0; try { son = +localStorage.getItem('fezaIsikSon') || 0; } catch (e) {}
   // En yeni rüya ilk sırada; kaldırılan rüyanın eski kimliği yeniden kullanılmaz.
-  const sec = [[15, 'yun'], [14, 'uzay'], [13, 'ipek'], [12, 'kampus'], [11, 'sato'], [9, 'ejderha'], [8, 'cadi'], [7, 'kar'], [6, 'senlik'], [5, 'volkan'], [4, 'deniz'], [3, 'bulut'], [2, 'gol'], [1, 'orman']].map(([id, ikon]) => ({ id, ikon, tamam: tamam.indexOf(id) >= 0, son: son === id }));
+  const sec = [[16, 'mutfak'], [15, 'yun'], [14, 'uzay'], [13, 'ipek'], [12, 'kampus'], [11, 'sato'], [9, 'ejderha'], [8, 'cadi'], [7, 'kar'], [6, 'senlik'], [5, 'volkan'], [4, 'deniz'], [3, 'bulut'], [2, 'gol'], [1, 'orman']].map(([id, ikon]) => ({ id, ikon, tamam: tamam.indexOf(id) >= 0, son: son === id }));
   omSecimAktif = true;
   try { SAHNE.secim(sec, omSecildi); } catch (e) { omSecimAktif = false; omHataBildir('SAHNE.secim', e); }
 }
@@ -2184,7 +2196,7 @@ function omDevamGirisi() {
   P.kilit = 0; P.buf = 0; omHepsiniBirak();
   if (BOLUM_NO > 1) {
     OLAY.emit('bolum' + BOLUM_NO + 'Basla');
-    omZamanla(0.25, () => { if (DURUM === 'oyun' && typeof SES !== 'undefined' && SES && SES.soyle) { try { SES.soyle(BOLUM_NO === 15 ? 'p_yn_giris' : BOLUM_NO === 14 ? 'p_uz_giris' : BOLUM_NO === 13 ? 'p_ip_giris' : BOLUM_NO === 12 ? 'p_q_giris' : BOLUM_NO === 11 ? 'p_s_giris' : BOLUM_NO === 9 ? 'p_e_giris' : BOLUM_NO === 8 ? 'p_c_giris' : BOLUM_NO === 7 ? 'p_k_giris' : BOLUM_NO === 6 ? 'p_f_giris' : BOLUM_NO === 5 ? 'p_v_giris' : BOLUM_NO === 4 ? 'p_i_giris' : BOLUM_NO === 3 ? 'p_b_giris' : 'p_y_giris'); } catch (e) { omHataBildir('p_giris', e); } } });
+    omZamanla(0.25, () => { if (DURUM === 'oyun' && typeof SES !== 'undefined' && SES && SES.soyle) { try { SES.soyle(BOLUM_NO === 16 ? 'p_dost1' : BOLUM_NO === 15 ? 'p_yn_giris' : BOLUM_NO === 14 ? 'p_uz_giris' : BOLUM_NO === 13 ? 'p_ip_giris' : BOLUM_NO === 12 ? 'p_q_giris' : BOLUM_NO === 11 ? 'p_s_giris' : BOLUM_NO === 9 ? 'p_e_giris' : BOLUM_NO === 8 ? 'p_c_giris' : BOLUM_NO === 7 ? 'p_k_giris' : BOLUM_NO === 6 ? 'p_f_giris' : BOLUM_NO === 5 ? 'p_v_giris' : BOLUM_NO === 4 ? 'p_i_giris' : BOLUM_NO === 3 ? 'p_b_giris' : 'p_y_giris'); } catch (e) { omHataBildir('p_giris', e); } } });
   }
   OLAY.emit('gecisAsama', { ad: 'oyun', bolum: BOLUM_NO, dogrudan: true });
   if (BOLUM_NO === 4) omZamanla(8, () => { if (DURUM === 'oyun' && typeof SES !== 'undefined' && SES.soyle) SES.soyle('p_i_yuz', { oncelik: 3 }); });
@@ -2330,7 +2342,7 @@ function omDongu(ms) {
   try { omCozOlc(ms, js); } catch (e) { omHataBildir('cozunurluk', e); }
 }
 requestAnimationFrame(omDongu);
-window.OYUN = { bolumSayisi: 15, ruyaSayisi: BOLUM_SECENEKLERI.length, bolumler: BOLUM_SECENEKLERI.slice(), P, D, NESNELER, get FLOWERS() { return typeof FLOWERS !== 'undefined' ? FLOWERS : []; }, get TREE() { return typeof TREE !== 'undefined' ? TREE : null; }, get bolum() { return BOLUM_NO; }, bolumGecisi: () => omBolumGecisi(TREE), cam, SAYAC, GIRDI, CISIMLER, OM, get durum() { return DURUM; }, get light() { return light; }, set light(v) { light = lightTarget = v; },
+window.OYUN = { bolumSayisi: 16, ruyaSayisi: BOLUM_SECENEKLERI.length, bolumler: BOLUM_SECENEKLERI.slice(), P, D, NESNELER, get FLOWERS() { return typeof FLOWERS !== 'undefined' ? FLOWERS : []; }, get TREE() { return typeof TREE !== 'undefined' ? TREE : null; }, get bolum() { return BOLUM_NO; }, bolumGecisi: () => omBolumGecisi(TREE), cam, SAYAC, GIRDI, CISIMLER, OM, get durum() { return DURUM; }, get light() { return light; }, set light(v) { light = lightTarget = v; },
   begin, keys, press: () => { jumpPressed = true; }, finaleGec, HEDEF,
   get hiz() { return omHiz; }, set hiz(v) { omHiz = v; },   // yalnız test: zamanı hızlandır
   get ustundeki() { return ustundeki; }, get simX() { return omSimX; }, get simY() { return omSimY; },

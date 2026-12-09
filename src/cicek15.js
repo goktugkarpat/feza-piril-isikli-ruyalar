@@ -212,6 +212,43 @@
   function pirilBirak() { if (typeof D !== 'undefined' && D.mode === 'git9' && D.g9 && D.g9.cicek15 && typeof drMode === 'function') { D.g9 = null; drMode('follow'); } }
 
   // ── Çiçek açma ──
+  // İkiz çiçekler arasında örme bir kelebek polen taşır. Vardığında öteki çiçek
+  // henüz kapalıysa açılır; açıksa kendi notasıyla karşılık verir.
+  const kelebekler = [];
+  function kelebekUcur(c) {
+    const es = CICEKLER.find(d => d.i === c.i+(c.es ? -20 : 20));
+    if(!es || kelebekler.some(k=>k.hedef===es) || kelebekler.length>=3)return;
+    kelebekler.push({kaynak:c,hedef:es,t:0,renk:CICEK_RENK[c.rk],yon:Math.sign(es.x-c.x)});
+  }
+  function kelebekAdimi(dt) {
+    for(let j=kelebekler.length-1;j>=0;j--){
+      const k=kelebekler[j];k.t+=dt;
+      if(k.t<1.35)continue;
+      const c=k.hedef;
+      if(!c.acik)cicekAc(c,.55);
+      else {c.hv=-165;c.salV+=k.yon*1.25;nota(c.nota,c.x,.52);}
+      tuyBirak(c.x,ZEMIN-c.boy-5,3,k.renk);
+      OLAY.emit('yunKelebekKondu',{kaynak:k.kaynak.i,hedef:c.i});
+      kelebekler.splice(j,1);
+    }
+  }
+  function kelebekCiz(k) {
+    if(!gorunur(k.hedef.x,160))return;
+    const u=Math.min(1,k.t/1.35), a=k.kaynak,b=k.hedef, sin=Math.sin(Math.PI*u);
+    const x=a.x+(b.x-a.x)*u+k.yon*sin*15, y=ZEMIN-a.boy+(a.boy-b.boy)*u-sin*86-9;
+    const aciklik=.37+.63*Math.abs(Math.cos(k.t*11));
+    g.save();g.translate(x,y);g.rotate(k.yon*(.23-.46*u));
+    g.globalAlpha=Math.min(1,k.t*7+.3);
+    for(const yon of [-1,1]){
+      g.save();g.scale(yon*aciklik,1);g.lineWidth=1.7;g.strokeStyle='#654256';
+      g.fillStyle=k.renk;
+      g.beginPath();g.ellipse(8,-5,9,6,-.65,0,TAU);g.fill();g.stroke();
+      g.fillStyle='#ffe4a5';g.beginPath();g.ellipse(6,4,6,4,.45,0,TAU);g.fill();g.stroke();
+      g.strokeStyle='#fff3e0';g.lineWidth=1.2;g.beginPath();g.moveTo(4,-2);g.quadraticCurveTo(13,-12,12,-7);g.stroke();g.restore();
+    }
+    g.strokeStyle='#5c4544';g.lineWidth=2;g.beginPath();g.moveTo(0,-5);g.lineTo(0,6);g.moveTo(0,-5);g.quadraticCurveTo(-5,-12,-6,-9);g.moveTo(0,-5);g.quadraticCurveTo(4,-12,6,-10);g.stroke();
+    g.restore();
+  }
   function cicekAc(c, guc) {
     if (c.acik) return;
     c.acik = true; c.av = 7; c.ta = 0; acilanSay++; R.cicekBosT = 0;
@@ -269,6 +306,7 @@
       dt = Math.min(dt, .05);
       saat += dt;
       const oyun = DURUM === 'oyun';
+      if(oyun && kelebekler.length)kelebekAdimi(dt);
       const px = P.x, py = P.y;
       const alanda = px > 1080 * T - 200 && px < 1280 * T + 200;
 
@@ -461,6 +499,7 @@
       if (gorunur(DEV.x, 300)) devCiz(hale);
       // Tomurcuklar / çiçekler
       for (const c of CICEKLER) if (gorunur(c.x, 120)) cicekCiz(c);
+      for(const k of kelebekler)kelebekCiz(k);
       ponponlariCiz();
     },
 
@@ -499,6 +538,7 @@
       if (en) {
         if (!en.acik) cicekAc(en, 1);
         else if (saat - en.sonNota > .12) { en.sonNota = saat; en.salV += (x > en.x ? -1 : 1) * 1.6; en.hv = -280; nota(en.nota, en.x, .85); if (Math.random() < .5) tuyBirak(en.x, ZEMIN - en.boy, 1); }
+        kelebekUcur(en);
         return YUT;
       }
       // Dev çiçek (açıkken çalar; kapalıyken yalnız kıpırdar, ilerletmez)
@@ -509,6 +549,13 @@
       }
       return false;
     }
+  });
+  addEventListener('keydown',e=>{
+    if(e.repeat || (e.code!=='Space' && e.code!=='Enter') || DURUM!=='oyun' || P.ucus || P.kilit>0 || P.fade>0 ||
+        P.x<1080*T || P.x>1280*T || (e.target && /^(BUTTON|INPUT|A|SELECT|TEXTAREA)$/.test(e.target.tagName)))return;
+    let mesafe=120,hedef=null;
+    for(const c of CICEKLER){const d=Math.abs(c.x-P.x);if(d<mesafe){mesafe=d;hedef=c;}}
+    if(hedef){if(!hedef.acik)cicekAc(hedef,.8);kelebekUcur(hedef);}
   });
 
   // ── Çizimler ──

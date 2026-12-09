@@ -405,6 +405,47 @@ OLAY.on('dokun:konusma', o => {
 });
 function drPulse(x, y, r, n) { for (let i = 0; i < n; i++) D.pulse.push({ x, y, r, t: -i * 0.45, life: 1.4 }); }
 
+// Bir parmak yürümeyi sürdürürken diğeriyle de Pırıl'a yol sorulabilir.
+(() => {
+  let touch = null, last = -10;
+  function cancel() { touch = null; }
+  function cancelPointer(e) { if (touch && touch.id === e.pointerId) cancel(); }
+  cv.addEventListener('pointerdown', e => {
+    if (touch || e.button !== 0 || P.ucus || !drPlaying() || drBusy() || dugmede(e.clientX, e.clientY)) return;
+    const dx = e.clientX - (D.x - cam.x) * S / DPR;
+    const dy = e.clientY - (D.y - cam.y) * S / DPR;
+    if (Math.hypot(dx, dy) <= Math.max(26, 33 * S / DPR)) {
+      touch = { id: e.pointerId, x: e.clientX, y: e.clientY, start: e.timeStamp };
+    }
+  });
+  cv.addEventListener('pointermove', e => {
+    if (touch && e.pointerId === touch.id && Math.hypot(e.clientX - touch.x, e.clientY - touch.y) > 12) cancel();
+  });
+  cv.addEventListener('pointerup', e => {
+    if (!touch || e.pointerId !== touch.id) return;
+    const elapsed = e.timeStamp - touch.start;
+    cancel();
+    if (elapsed > 380 || P.ucus || !drPlaying() || drBusy() || now - last < 1.6) return;
+    last = now;
+    D.expr = 'happy'; D.exprT = 1;
+    drSparkle(D.x, D.y, 6, 50);
+    const h = drHedef();
+    if (!h || !Number.isFinite(h.x) || !Number.isFinite(h.y)) return;
+    const dx = h.x - D.x, dy = (BOLUM_NO === 16 ? h.y : drGoalY(h)) - D.y;
+    const k = Math.min(1, VW * .36 / Math.max(1, Math.hypot(dx, dy)));
+    for (let i = 1; i <= 5; i++) {
+      const f = i / 5;
+      D.pulse.push({ x: D.x + dx * k * f, y: D.y + dy * k * f - 18 * Math.sin(f * Math.PI),
+        r: i === 5 ? 18 : 7, t: -f * .64, life: .95 });
+    }
+  });
+  cv.addEventListener('pointercancel', cancelPointer);
+  cv.addEventListener('lostpointercapture', cancelPointer);
+  addEventListener('blur', cancel);
+  document.addEventListener('visibilitychange', cancel);
+  OLAY.on('durum', cancel);
+})();
+
 // ── takılınca yardım: hedefe doğru bir sonraki güvenli yere uçarak taşı ──
 function drSurfaceAt(x, y0) {   // x sütununda y0'ın biraz üstünden aşağı ilk basılabilir yüzey (yoksa null)
   const c = Math.floor(x / T);

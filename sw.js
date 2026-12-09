@@ -1,11 +1,13 @@
 // İnternetsiz çalışma: ilk açılıştan sonra oyun (kod, gömülü sesler, simgeler) cihazda saklanır.
 // Dosya eklenirse SRC listesine ekle; önemli değişiklikte CACHE sürümünü artır.
-const CACHE = 'feza-piril-isikli-ruyalar-v177';
+const CACHE = 'feza-piril-isikli-ruyalar-v180';
 const SRC = ['ortak', 'kapi', 'bolum', 'dunya', 'feza', 'piril', 'pofuduk', 'sahne', 'arayuz', 'sarki', 'bolum2', 'dunya2', 'yildiz', 'takim', 'dunya3', 'bulut', 'kuzu', 'sekil', 'ucus', 'bolum3', 'bolum4', 'dunya4', 'deniz', 'inci', 'bolum5', 'anka', 'dunya5', 'volkan', 'atesoyun', 'kristal', 'lavsal', 'bolum6', 'dunya6', 'midilli', 'senlik', 'halka', 'bolum7', 'dunya7', 'geyik', 'kar', 'kardan', 'kizak', 'bolum8', 'dunya8', 'kostum', 'kabak', 'seker', 'kabakyuz', 'iskelet', 'kazan', 'supurge', 'muzik', 'ses', 'oyun', 'bolum9', 'dunya9', 'yavru', 'meyve', 'kanat', 'kolye', 'buyukanne', 'yuva', 'sahne11', 'bolum11', 'dunya11', 'vampir11', 'ayna11', 'pelerin11', 'aynasalon11', 'org11', 'pasta11', 'ucus11', 'balo11', 'sahne12', 'bolum12', 'dunya12', 'anne12', 'etkinlik12', 'final12', 'muzik12'];
 SRC.push('zemin12', 'canli12', 'fezapoz12', 'yolculuk12', 'golet12', 'botanik12', 'bina12');
 SRC.push('gokbahce13', 'sahne13', 'bolum13', 'dunya13', 'fezapoz13', 'anne13', 'ipek13', 'muzik13', 'ses13');
 SRC.push('isil');
+SRC.push('ilk-ruya-cilasi', 'orta-ruya-cilasi');
 SRC.push('zengin13','sahne14','bolum14','cosmos14','dunya14','aile14','ogret14','uzay14','muzik14','ses14');
+SRC.push('bolum16','mutfak-sahne16','mutfak-oyun16','mutfak-aile16','muzik16');
 SRC.push('sahne15','bolum15','dunya15','babaanne15','bilbo15','kopru15','kuzu15','bilbooyun15','yelek15','cicek15','kaydirak15','balon15','final15','muzik15','yerlesim15','tepki15');   // Bölüm 15: Babaannemin Yün Ülkesi
 // Uzay manzaraları yerel Canvas atlaslarıyla çizilir; kullanılmayan fotoğrafları indirme.
 // Bölüm 12 kampüs bina katmanları (göğü saydam; dunya12.js). Yüklenmezse o binanın yerinde ağaçlar/tepeler görünür.

@@ -1723,6 +1723,7 @@ function shGirisAcilis(tm, t, P) {
 function shFk(k) {
   try {
     const b = sh.fBolum || (typeof BOLUM_NO !== 'undefined' ? BOLUM_NO : 1);
+    if (b === 16) return k === 'a_final1' ? 'p_dost1' : k;
     if (b === 15 && /^a_final[123]$/.test(k)) { const k15 = 'a_yn_final' + k.slice(-1); if (k === 'a_final1' || (typeof SES !== 'undefined' && SES.LINES && SES.LINES[k15]) || (window.VOICE_DUR && VOICE_DUR[k15])) return k15; return k; }   // Bölüm 15: yün rüyasının anlatımı (yoksa genel sabah cümleleri; Işık Ağacı cümlesi söylenmez)
     if (b === 14 && /^a_final[123]$/.test(k)) return k === 'a_final1' && !(typeof V14 !== 'undefined' && V14.reunited) ? 'a_uz_final1_dost' : 'a_uz_final' + k.slice(-1);
     if (b >= 2 && typeof SES !== 'undefined' && SES.LINES) { const k2 = (b === 13 ? 'a_ip_' : b === 12 ? 'a_q_' : b === 11 ? 'a_s_' : b === 9 ? 'a_e_' : b === 8 ? sh8Harf('a_') : b === 7 ? sh7Harf('a_') : b === 6 ? 'a_f_' : b === 5 ? 'a_v_' : b === 4 ? 'a_i_' : b === 3 ? 'a_b_' : 'a_y_') + k.slice(2); if (SES.LINES[k2] || (window.VOICE_DUR && VOICE_DUR[k2])) return k2; }
@@ -1730,7 +1731,7 @@ function shFk(k) {
   return k;
 }
 // Bölüm 6–8: ilk final cümlesi dünyadaki kutlamada söylendiyse sabaha durmadan geçilir (Bölüm 4/5 gibi)
-function shF6Hizli() { const b = sh.fBolum || 1; return (b === 6 || b === 7 || b === 8 || b === 9 || b === 11) && !!sh.f6Ozet || b === 13; }
+function shF6Hizli() { const b = sh.fBolum || 1; return (b === 6 || b === 7 || b === 8 || b === 9 || b === 11) && !!sh.f6Ozet || b === 13 || b === 16; }
 function shFinalPlan() {
   const d1 = shSure(shFk('a_final1')), d2 = shSure(shFk('a_final2')), d3 = shSure(shFk('a_final3'));
   const P = { s1: 0.6 };
@@ -1808,6 +1809,7 @@ function shSabahCiz(tm, t, P, sonKirp) {
   const fb = sh.fBolum || 1, b2 = fb === 2, b3 = fb === 3;
   if (fb === 4) shDenizSabah(tm);
   if (fb === 4) shSabahPencere(tm, true);
+  else if (fb === 16) { MutfakResim16.sabah(tm, P ? shEase(shSeg(t, P.oda - 1.2, P.oda + 1.4)) : 1); }
   else if (fb === 15) { if (typeof sh15Sabah === 'function') sh15Sabah(tm, P ? shEase(shSeg(t, P.oda - 1.2, P.oda + 1.4)) : 1); }
   else if (fb === 14) { if (typeof sh14Sabah === 'function') sh14Sabah(tm,P?shEase(shSeg(t,P.oda-1.2,P.oda+1.4)):1); }
   else if (fb === 13) { if (typeof sh13Sabah === 'function') sh13Sabah(tm, P ? shEase(shSeg(t, P.oda - 1.2, P.oda + 1.4)) : 1); }
@@ -1825,6 +1827,7 @@ function shSabahCiz(tm, t, P, sonKirp) {
   shLamba(p, 0, tm, false, 0);
   if (fb === 7) { sh7Oda(p, tm, 1, 0); sh7Hediye(tm, 1, P ? shSeg(t, P.oda + 1.0, P.oda + 1.9) : 1); }   // kâğıt kar taneleri gün ışığında; komodinde kar küresi ve buz kristali
   if (fb === 8) { sh8Oda(p, tm, 1, 0, 0); sh8Hediye(tm, 1, P ? shSeg(t, P.oda + 1.0, P.oda + 1.6) : 1); }
+  if (fb === 16) MutfakResim16.hediye(tm, 1, P ? shSeg(t, P.oda + 1, P.oda + 1.9) : 1);
   if (fb === 15 && typeof sh15Hediye === 'function') sh15Hediye(tm, 1, P ? shSeg(t, P.oda + 1.0, P.oda + 1.9) : 1);   // komodinde yumak + şişler, askıda yelek (sahne15.js)
   if (fb === 14 && typeof sh14Hediye === 'function') sh14Hediye(tm,1,P?shSeg(t,P.oda+1,P.oda+1.9):1);
   if (fb === 13 && typeof sh13Hediye === 'function') sh13Hediye(tm, 1, P ? shSeg(t, P.oda + 1.0, P.oda + 1.9) : 1);
@@ -2412,6 +2415,7 @@ function shIkonCiz(x, ad, d) {   // DURAĞAN iç resim, d×d kare; çağıran da
   if (ad === 'kar') { sh7Fon(x, d, d); return; }
   if (ad === 'cadi') { sh8Fon(x, d, d); return; }
 
+  if (ad === 'mutfak') { MutfakResim16.kavanoz(x, d, d); return; }
   if (ad === 'yun') { if (typeof sh15Fon === 'function') sh15Fon(x, d, d); return; }
   if (ad === 'uzay') { if (typeof sh14Fon === 'function') sh14Fon(x,d,d); return; }
   if (ad === 'ipek') { if (typeof sh13Fon === 'function') sh13Fon(x,d,d); return; }
@@ -2521,6 +2525,7 @@ function shIkonCanli(ad, ox, oy, q, tm, a, i0, hov) {
   if (ad === 'kar') { sh7Canli(ox, oy, q, q, tm, a, hov); return; }
   if (ad === 'cadi') { sh8Canli(ox, oy, q, q, tm, a, hov); return; }
 
+  if (ad === 'mutfak') { MutfakResim16.canli(ox, oy, q, q, tm, a, hov); return; }
   if (ad === 'yun') { if (typeof sh15Canli === 'function') sh15Canli(ox, oy, q, q, tm, a, hov); return; }
   if (ad === 'uzay') { if (typeof sh14Canli === 'function') sh14Canli(ox,oy,q,q,tm,a,hov); return; }
   if (ad === 'ipek') { if (typeof sh13Canli === 'function') sh13Canli(ox,oy,q,q,tm,a,hov); return; }
@@ -2874,6 +2879,7 @@ function shKavIkon(x, ad, cx, cy, r, col) {
   else if (ad === 'senlik') { x.fillStyle = '#d6c2ec'; x.fillRect(-0.36 * r, -0.3 * r, 0.72 * r, 1.05 * r); x.fillStyle = '#f08fbd'; x.beginPath(); x.moveTo(-0.5 * r, -0.28 * r); x.lineTo(0, -0.95 * r); x.lineTo(0.5 * r, -0.28 * r); x.closePath(); x.fill(); x.strokeStyle = '#8a6a9a'; x.lineWidth = r * 0.06; x.beginPath(); x.moveTo(0, -0.95 * r); x.lineTo(0, -1.25 * r); x.stroke(); x.fillStyle = '#ffd36b'; x.beginPath(); x.moveTo(0, -1.25 * r); x.lineTo(0.38 * r, -1.13 * r); x.lineTo(0, -1.02 * r); x.fill(); x.fillStyle = '#ffd98a'; x.beginPath(); x.moveTo(-0.13 * r, 0.75 * r); x.lineTo(-0.13 * r, 0.32 * r); x.arc(0, 0.32 * r, 0.13 * r, Math.PI, 0); x.lineTo(0.13 * r, 0.75 * r); x.fill(); }
   else if (ad === 'kar') { x.strokeStyle = '#7ab8f0'; x.lineWidth = r * 0.13; for (let k = 0; k < 3; k++) { x.save(); x.rotate(k * Math.PI / 3); x.beginPath(); x.moveTo(0, -0.85 * r); x.lineTo(0, 0.85 * r); for (const sd of [-1, 1]) { x.moveTo(0, sd * 0.5 * r); x.lineTo(0.24 * r, sd * 0.72 * r); x.moveTo(0, sd * 0.5 * r); x.lineTo(-0.24 * r, sd * 0.72 * r); } x.stroke(); x.restore(); } daire(0, 0, 0.14, '#cfe6ff'); }
   else if (ad === 'cadi') { x.fillStyle = '#c4581f'; for (const [px, rr] of [[-0.38, 0.5], [0.38, 0.5], [0, 0.58]]) { x.beginPath(); x.ellipse(px * r, 0.15 * r, rr * r, 0.62 * r, 0, 0, 6.283); x.fill(); } x.fillStyle = '#ff9a3c'; for (const [px, rr] of [[-0.38, 0.42], [0.38, 0.42], [0, 0.5]]) { x.beginPath(); x.ellipse(px * r, 0.15 * r, rr * r, 0.55 * r, 0, 0, 6.283); x.fill(); } x.strokeStyle = '#4f7a34'; x.lineWidth = r * 0.16; x.beginPath(); x.moveTo(0, -0.38 * r); x.quadraticCurveTo(0.04 * r, -0.62 * r, 0.24 * r, -0.7 * r); x.stroke(); x.fillStyle = '#7a3414'; x.beginPath(); x.arc(-0.24 * r, 0.02 * r, 0.1 * r, 0, 6.283); x.arc(0.24 * r, 0.02 * r, 0.1 * r, 0, 6.283); x.fill(); x.beginPath(); x.moveTo(-0.3 * r, 0.3 * r); x.quadraticCurveTo(0, 0.58 * r, 0.3 * r, 0.3 * r); x.quadraticCurveTo(0, 0.42 * r, -0.3 * r, 0.3 * r); x.fill(); }
+  else if (ad === 'mutfak') MutfakResim16.ikon(x, r);
   else if (ad === 'yun' && typeof sh15Ikon === 'function') sh15Ikon(x, r);
   else if (ad === 'uzay' && typeof sh14Ikon === 'function') sh14Ikon(x,r);
   else if (ad === 'ipek' && typeof sh13Ikon === 'function') sh13Ikon(x,r);
@@ -3384,8 +3390,8 @@ const SAHNE = {
     opt = opt || {};
     const bolum = opt.bolum || 1, kisa = opt.kisa === true || (bolum >= 2 && opt.kisa !== false);
     shBalonBirak();
-    sh.dan = sh.mod === 'secim' || kisa; sh.kisa = kisa; sh.fon = bolum === 15 ? 'yun' : bolum === 14 ? 'uzay' : bolum === 13 ? 'ipek' : bolum === 12 ? 'kampus' : bolum === 11 ? 'sato' : bolum === 9 ? 'ejderha' : bolum === 8 ? 'cadi' : bolum === 7 ? 'kar' : bolum === 6 ? 'senlik' : bolum === 5 ? 'volkan' : bolum === 4 ? 'deniz' : bolum === 1 ? 'orman' : bolum === 3 ? 'bulut' : 'gol'; sh.secBitti = null;
-    sh.tema = bolum === 15 ? 'yun' : bolum === 14 ? 'uzay' : bolum === 13 ? 'ipek' : bolum === 12 ? 'kampus' : bolum === 11 ? 'sato' : bolum === 9 ? 'ejderha' : bolum === 8 ? 'cadi' : bolum === 7 ? 'kar' : bolum === 6 ? 'senlik' : bolum === 5 ? 'volkan' : bolum === 4 ? 'deniz' : bolum === 3 ? 'bulut' : bolum === 2 ? 'gol' : null; sh.uykuK = bolum === 15 ? 'p_yn_uyku' : bolum === 14 ? 'p_uz_uyku' : bolum === 13 ? 'p_ip_uyku' : bolum === 12 ? 'p_q_uyku' : bolum === 11 ? 'p_s_uyku' : bolum === 9 ? 'p_e_uyku' : bolum === 8 ? sh8Harf('p_') + 'uyku' : bolum === 7 ? sh7Harf('p_') + 'uyku' : bolum === 6 ? 'p_f_uyku' : bolum === 5 ? 'p_v_uyku' : bolum === 4 ? 'p_i_uyku' : bolum === 3 ? 'p_b_uyku' : 'p_y_uyku';
+    sh.dan = sh.mod === 'secim' || kisa; sh.kisa = kisa; sh.fon = bolum === 16 ? 'mutfak' : bolum === 15 ? 'yun' : bolum === 14 ? 'uzay' : bolum === 13 ? 'ipek' : bolum === 12 ? 'kampus' : bolum === 11 ? 'sato' : bolum === 9 ? 'ejderha' : bolum === 8 ? 'cadi' : bolum === 7 ? 'kar' : bolum === 6 ? 'senlik' : bolum === 5 ? 'volkan' : bolum === 4 ? 'deniz' : bolum === 1 ? 'orman' : bolum === 3 ? 'bulut' : 'gol'; sh.secBitti = null;
+    sh.tema = bolum === 16 ? 'mutfak' : bolum === 15 ? 'yun' : bolum === 14 ? 'uzay' : bolum === 13 ? 'ipek' : bolum === 12 ? 'kampus' : bolum === 11 ? 'sato' : bolum === 9 ? 'ejderha' : bolum === 8 ? 'cadi' : bolum === 7 ? 'kar' : bolum === 6 ? 'senlik' : bolum === 5 ? 'volkan' : bolum === 4 ? 'deniz' : bolum === 3 ? 'bulut' : bolum === 2 ? 'gol' : null; sh.uykuK = bolum === 16 ? 'p_yn_final_uyku' : bolum === 15 ? 'p_yn_uyku' : bolum === 14 ? 'p_uz_uyku' : bolum === 13 ? 'p_ip_uyku' : bolum === 12 ? 'p_q_uyku' : bolum === 11 ? 'p_s_uyku' : bolum === 9 ? 'p_e_uyku' : bolum === 8 ? sh8Harf('p_') + 'uyku' : bolum === 7 ? sh7Harf('p_') + 'uyku' : bolum === 6 ? 'p_f_uyku' : bolum === 5 ? 'p_v_uyku' : bolum === 4 ? 'p_i_uyku' : bolum === 3 ? 'p_b_uyku' : 'p_y_uyku';
     shOlc(); sh.mod = 'giris'; sh.t = 0; sh.nefesFaz = 0;  sh.kirpK = 0; sh.kalkis = null; sh.bitti = bitince; sh.atla = -1; sh.sesler = {}; sh.nefesN = -1; sh.zz.length = 0; sh.tam = false;
     sh.anlar = {}; sh.parca.length = 0; sh.camOturdu = 0; sh.izlendi = 0;
     sh.gBolum = bolum; sh.atlanabilir = shDahaOnce(bolum);   // atla düğmesi: bu rüya daha önce oynandıysa (her bölümde)

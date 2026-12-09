@@ -530,6 +530,15 @@ function kn9GosterAdim(o, dt) {   // Pırıl gösterir; Fıstık hayranlıkla ba
   for (let i = 0; i < 5; i++) { const c = k.cicek[i]; if (c.apH === 0 && t > 1.0 + i * 0.42) { c.apH = 1; kn9Kivilcim(c.x, c.y, 8, KN9_RENK[i], 70, 0.6); kn9Halka(c.x, c.y, 6, 34, 0.7, KN9_RENK[i], 2.5); kn9Sfx('parilti', i); } }
   if (t >= 4.0) { k.gosterildi = true; kn9Faz(o, 'uc'); }
 }
+// Açan çiçek bir sonraki tomurcuğa doğru bir polen akımı gönderir. Uçuşu basılı tutan
+// çocuk bu akımda süzülür; ilk kalkışı ve çiçeğe dokunmayı hâlâ kendisi yapabilir.
+function kn9PolenAkimi(k) {
+  if(k.sira<1 || k.sira>=k.cicek.length)return 0;
+  const a=k.cicek[k.sira-1],b=k.cicek[k.sira];
+  const u=clamp((k.fs.x-a.x)/(b.x-a.x),0,1);
+  const x=lerp(a.x,b.x,u), y=lerp(a.y,b.y,u)-Math.sin(Math.PI*u)*12;
+  return clamp(1-Math.hypot(k.fs.x-x,k.fs.y-20-y)/65,0,1);
+}
 function kn9UcAdim(o, dt) {
   const k = o.kn, fs = k.fs, h = k.cicek[Math.min(k.sira, 4)];
   k.fzx = k.entry.x; fs.yon = 1; fs.mutluB = 0.15 + k.sira * 0.06; k.ilerT += dt; fs.utaH = fs.havada || fs.cirpN > 0 ? 0 : 0.4;
@@ -555,8 +564,10 @@ function kn9UcAdim(o, dt) {
     const vxH = clamp((h.x - 4 - fs.x) * 1.1, -50, 66);
     fs.vx += (vxH - fs.vx) * (1 - Math.exp(-dt * 2.4));
     // dikey: yumuşak yerçekimi, kanatlar açık süzülme hızıyla sınırlı (basılı parmak / Pırıl'ın tuttuğu yavru daha yavaş iner)
+    const basili = KN9_PARMAK.size > 0 || k.tus;
+    const polen = basili && !k.tutuyor ? kn9PolenAkimi(k) : 0;
     fs.vy += KN9_YERC * dt;
-    const sMax = (KN9_PARMAK.size > 0 || k.tus || k.tutuyor ? KN9_SUZ_TUT : KN9_SUZ) * (1 - 0.5 * kn9Zor(k));
+    const sMax = ((basili || k.tutuyor ? KN9_SUZ_TUT : KN9_SUZ) - polen*78) * (1 - 0.5 * kn9Zor(k));
     if (fs.vy > sMax) fs.vy += (sMax - fs.vy) * (1 - Math.exp(-dt * 7));
     // çiçek yakındaysa yavruyu yumuşakça kendine çeker (cömert)
     const cy = fs.y - 20, dx = h.x - fs.x, dy = h.y - cy, d = Math.hypot(dx, dy);
@@ -700,6 +711,17 @@ function kn9PirilAdim(o, dt) {
 // ── çizim ──
 function kn9CicekCiz(o, tm) {
   const k = o.kn, S1 = KN9_S, ipucu = k.faz === 'uc' && !k.helpOn ? clamp((k.idle - 3) / 4, 0, 1) : 0;
+  if(k.faz==='uc' && k.sira>0 && k.sira<5){
+    const a=k.cicek[k.sira-1],b=k.cicek[k.sira],guclu=KN9_PARMAK.size>0||k.tus;
+    g.save();
+    for(let i=0;i<8;i++){
+      const u=(tm*(guclu ? .65 : .38)+i/8)%1, x=lerp(a.x,b.x,u), y=lerp(a.y,b.y,u)-Math.sin(Math.PI*u)*12;
+      const dalga=Math.sin(tm*3.8+i*1.7);
+      g.globalAlpha=Math.sin(u*Math.PI)*(guclu ? .8 : .53);g.fillStyle=KN9_RENK[k.sira-1];
+      g.beginPath();g.ellipse(x,y+dalga*8,5,2.2,dalga*.75,0,6.2832);g.fill();
+    }
+    g.restore();
+  }
   for (let i = 0; i < 5; i++) {
     const c = k.cicek[i]; if (c.ap < 0.01) continue;
     const x = c.x + Math.sin(tm * 0.9 + i * 1.3) * 3, y = c.y + Math.sin(tm * 1.3 + i * 1.7) * 4;

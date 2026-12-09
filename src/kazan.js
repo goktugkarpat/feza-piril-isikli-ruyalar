@@ -6,7 +6,7 @@
    Nine el sallar, kepçeyle kazana vurur; kazandan dört IŞIK BALONCUĞU yükselir: yıldız, şeker, minik kabak, ay çiçeği. Feza her birini
    parmağıyla (fareyle de) kazana SÜRÜKLER — ya da dokunur, malzeme kendiliğinden uçar. Kazana yaklaşan malzemeyi kazan kendisi yakalar;
    uzağa bırakılan yerine süzülür (yanlış yok). Kazana ya da Nine'ye dokunmak da sıradakini getirir. Klavye yedeği: Boşluk/Enter/E/→.
-   Her malzemede: şıp! sıçrama, iksirin rengi değişir (altın → pembe → nane → lila), köpürür, gökkuşağı baloncukları ve tatlı kokulu
+   Her malzemede: şıp! sıçrama, iksirin rengi değişir (seçilen malzemenin altın, pembe, turuncu veya lila tonu), köpürür, gökkuşağı baloncukları ve tatlı kokulu
    ışık bulutu yükselir; Nine alkışlar, sevinir, koklar. Dördüncüde büyük, yumuşak bir PUF: gökkuşağı girdabı yükselir ve iksirden
    SÜPÜRGE canlanır (kalkar, sevinçle döner, çalısını sallar, Feza'nın önüne süzülüp sokulur), sonra sütun 646'daki kalkış yerine
    süzülür. Kaybetme/yazı/öğretici el yok; ipucu ışıkla (sıradaki malzeme parlar, kazana doğru ışık tozu akar, Pırıl yanına uçar).
@@ -42,8 +42,8 @@ const KZ8_GEL = 1.1, KZ8_CIK = 1.15, KZ8_IPUCU = 3.5, KZ8_GOSTER = 9, KZ8_YARDIM
 const KZ8_BS = 1.24;                     // havada bekleyen malzeme baloncuğunun ölçeği (5 yaş parmağı için iri, Kabak Yüzü baloncuklarına yakın)
 const KZ8_YAKALA = 78, KZ8_BIRAK = 165;  // sürüklenen malzemeyi kazan bu uzaklıkta kendisi yakalar · bırakınca kazana gider
 const KZ8_SUP_YER = { x: 25860, y: 676 };   // süpürgenin bekleyeceği yer (sütun 646; kur'da yeniden hesaplanır)
-// iksir renkleri: başta uykulu mor-mavi → altın → pembe → nane → lila → (puf sonrası) gökkuşağı
-const KZ8_RENK = ['#9a88f0', '#ffd25a', '#ff8fc8', '#7dffc4', '#c39bff', '#ffbfe6'];
+// iksir renkleri: başta uykulu mor-mavi, dört malzemeye ait renk ve puf sonrası gökkuşağı
+const KZ8_RENK = ['#9a88f0', '#ffd25a', '#ff8fc8', '#ffa864', '#c39bff', '#ffbfe6'];
 const KZ8_GOK = ['#ff8fa3', '#ffb347', '#ffe27a', '#7dffc4', '#7fc8ff', '#c39bff'];   // gökkuşağı
 // malzemeler: ad, havada süzüleceği yer (o.x, o.y'ye göre; yay biraz sola/aşağı: 4:3 iPad'de sağ üstteki ayın üstüne binmesin), ışık rengi
 const KZ8_MALZ = [
@@ -794,7 +794,8 @@ function kz8MalzUc(o, m, kaynak) {   // malzeme kazana uçar (dokunuş, bırakma
 }
 function kz8Malzeme(o, m) {   // malzeme iksire düştü: şıp! renk, köpük, gökkuşağı baloncukları, kokulu ışık bulutu, Nine sevinir
   const k = o.kz; k.n++; const n = k.n, [mx, my] = kz8Kagiz(o);
-  k.renkOnce = k.renkU < 0.5 ? k.renkOnce : k.renk; k.renk = Math.min(4, n); k.renkU = 0;
+  k.renkOnce = k.renkU < 0.5 ? k.renkOnce : k.renk; k.renk = m.i + 1; k.renkU = 0;
+  m.sira = n; m.iksireGiris = k.t;
   k.kopukT = 1.1; k.wob = 1; k.flas = 1;
   const col = KZ8_RENK[k.renk];
   for (let i = 0; i < 16; i++) { const a = -Math.PI / 2 + (Math.random() - 0.5) * 2.2, v = 150 + Math.random() * 140; const p = kz8Toz(0, mx + (Math.random() - 0.5) * 14, my - 2, Math.cos(a) * v, Math.sin(a) * v, 1.4, 2 + Math.random() * 2.8, i % 4 ? col : '#ffffff'); if (p) p.zy = my + 4; }
@@ -1121,6 +1122,23 @@ function kz8GirdapCiz(kx, ky, t, tm) {   // yükselen gökkuşağı girdabı: re
 }
 function kz8MalzCiz(o, tm) {
   const k = o.kz, sira = kz8Siradaki(o), ipucu = k.faz === 'oyun' && (k.idle > KZ8_IPUCU || k.helpOn) && !k.tasinan, BA = kz8Balon(), [mx, my] = kz8Kagiz(o);
+  // Son eklenen malzemenin resmi buharla yükselir ve kazanın üstündeki tarif boncuğuna yerleşir.
+  // Dört küçük pencere çocuğun kendi seçtiği sırayı son karışıma kadar saklar.
+  if (k.faz==='oyun' || k.faz==='puf'){
+    g.save();
+    for(let i=0;i<4;i++){
+      const x=mx+(i-1.5)*19, y=my+30-Math.abs(i-1.5)*2;
+      g.fillStyle='#5a496d';g.strokeStyle='#d7b68d';g.lineWidth=1.4;
+      g.beginPath();g.arc(x,y,8.8,0,Math.PI*2);g.fill();g.stroke();
+    }
+    for(const m of k.malz){
+      if(!m.sira)continue;
+      const x=mx+(m.sira-2.5)*19,y=my+30-Math.abs(m.sira-2.5)*2,u=clamp((k.t-m.iksireGiris)/1.25,0,1);
+      const e=smooth(u), yy=lerp(my-13,y,e)-Math.sin(Math.PI*u)*69;
+      kz8KoyS(g,kz8MalzSpr(m.d.ad),lerp(mx,x,e)+Math.sin(Math.PI*u)*14,yy,lerp(.67,.24,e));
+    }
+    g.restore();
+  }
   if (ipucu && sira && sira.durum === 'bekle') {   // kazana doğru akan ışık tozu
     const cxp = (sira.x + mx) / 2, cyp = Math.min(sira.y, my) - 70;
     for (let i = 0; i < 8; i++) { const v = (i / 8 + tm * 0.4) % 1, q = 1 - v, x = q * q * sira.x + 2 * q * v * cxp + v * v * mx, y = q * q * sira.y + 2 * q * v * cyp + v * v * (my - 10);

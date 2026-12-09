@@ -17,7 +17,7 @@
      Feza durunca durur; ara sıra örgüsüne bakar, Feza'ya gülümser, el sallar. Kare başına yeni nesne/dizi üretilmez. */
 'use strict';
 (function () {
-  const ba15Aktif = (typeof BOLUM_NO !== 'undefined' && BOLUM_NO === 15) || (typeof window !== 'undefined' && window.BA15_DENEME);
+  const ba15Aktif = (typeof BOLUM_NO !== 'undefined' && (BOLUM_NO === 15 || BOLUM_NO === 16)) || (typeof window !== 'undefined' && window.BA15_DENEME);
   if (!ba15Aktif) return;
 
   // ── renkler ──
@@ -105,6 +105,21 @@
         p[H] += 0.5 * ag; p[G] += 0.015 * ag; p[L1] += 0.035 * ag; p[L2] -= 0.035 * ag; p[L1K] = 0.04 + 0.05 * Math.max(0, -ag); p[L2K] = 0.04 + 0.05 * Math.max(0, ag);
         p[A1] = 0.06; p[A1E] = 0.18; p[A2] = -0.04 + 0.03 * nefes; p[BS] = 0.04 * Math.sin(t * 0.7);
         break;
+      }
+      case 'mutfak_yogur': {
+        const s=Math.sin(t*5.6), k=Math.cos(t*5.6);
+        p[A1]=.85+.21*s;p[A1E]=1.15+.29*k;p[A2]=.86-.14*s;p[A2E]=1.04-.27*k;
+        p[G]=.11+.035*k;p[BS]=.28;p[H]+=.9*k;p[EA]=1;break;
+      }
+      case 'mutfak_cevir': {
+        const kaldir=Math.max(0,Math.sin(t*3.4));
+        p[A1]=1.12+.73*kaldir;p[A1E]=.38+.37*kaldir;p[A2]=.68;p[A2E]=1.13;
+        p[BS]=.23-.24*kaldir;p[G]=.08-.06*kaldir;p[EA]=1;break;
+      }
+      case 'mutfak_sun': {
+        const k=.5+.5*Math.sin(t*2.1);
+        p[A1]=1.25+.12*k;p[A1E]=.38;p[A2]=1.18+.1*k;p[A2E]=.45;
+        p[BS]=.06-.09*k;p[G]=.08+.03*k;p[EA]=1;break;
       }
       case 'el_salla': {
         const s = Math.sin(t * 9);
@@ -547,6 +562,11 @@
       for (let i = 0; i < N; i++) PW[i] = kr(PB[i], PA[i], gc);
     } else for (let i = 0; i < N; i++) PW[i] = PA[i];
     const p = PW;
+    if (poz === 'otur_saril' && o.opucukYasi>=0 && o.opucukYasi<1.9) {
+      const y=o.opucukYasi, kat=ym(y/.3)*(1-ym((y-1.3)/.6)), ileri=ym((y-.39)/.47);
+      p[A1]=kr(p[A1],kr(2.5,1.62,ileri),kat); p[A1E]=kr(p[A1E],kr(1.95,.15,ileri),kat);
+      p[G]-=.22*kat; p[BS]-=.34*kat; p[EA]=1;
+    }
     if (o.oksa && (poz === 'otur_saril' || poz === 'saril')) { const k = Math.sin(t * 2.6); p[A1] += 0.12 * k; p[A1E] -= 0.25 * k; }   // yakın el yavaşça okşar
     let ifade = o.ifade;
     if (!ifade) ifade = poz === 'sasir' ? 'sasir' : poz === 'saril' || poz === 'ort' || poz === 'otur_saril' ? 'sevgi' : poz === 'alkis' || poz === 'el_salla' || poz === 'goster' || poz === 'yumak_goster' ? 'mutlu' : poz === 'opucuk' ? (BA15_PT < 0.55 ? 'sevgi' : 'mutlu') : 'gulum';
@@ -632,6 +652,13 @@
     g.strokeStyle = R.kolye; g.lineWidth = 0.6;
     g.beginPath(); M(3, -GOV + 1.5); Q(6, -GOV + 10, 10 + nf, -GOV + 5); g.stroke();
     tp(7.2 + nf * 0.5, -GOV + 8.3); daire(TPX, TPY, 0.9, R.kolye);
+    if (o.mutfak) {
+      g.strokeStyle='#ffe2ba';g.lineWidth=1.4;g.beginPath();M(-2,-GOV+2);Q(0,-GOV+10,5,-GOV+13);g.stroke();
+      g.beginPath();M(2,-GOV+11);Q(6,-GOV+9,10,-GOV+11);L(12,-14);Q(13,-4,14,6);Q(4,11,-8,7);L(-5,-10);Q(0,-13,2,-GOV+11);g.closePath();
+      g.fillStyle='#ffe1b6';g.fill();g.strokeStyle='#bd865f';g.lineWidth=.8;g.stroke();
+      g.strokeStyle='#b94e52';g.lineWidth=1.5;g.beginPath();M(-8,4);Q(1,7,13,4);g.stroke();
+      g.beginPath();M(0,-9);Q(4,-7,9,-9);L(8,-4);Q(4,-1,1,-4);g.closePath();g.fillStyle='#8caa91';g.fill();
+    }
     // etek ucu şeridi
     g.strokeStyle = R.hirkaG; g.lineWidth = 1.2;
     g.beginPath(); M(-12.6, 5); Q(0, 7.6, 11, 4.6); g.stroke();
@@ -863,6 +890,10 @@
     }
   };
   window.babaanne15Ciz = babaanne15Ciz;
+  if (typeof BOLUM_NO!=='undefined' && BOLUM_NO===16) {
+    window.mutfakBabaanne16Eller=BABAANNE15_ELLER;
+    return;
+  }
   window.BABAANNE15 = BABAANNE15;
   window.BABAANNE15_BOY = 126;
   window.BABAANNE15_ELLER = BABAANNE15_ELLER;

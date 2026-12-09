@@ -213,6 +213,36 @@ window.kuzu15Ciz = function (c, x, y, olcek, t, o) {
   let takipN = 0, yardimT = 0, yardimVerildi = false, girisDendi = false, ilkDendi = false, sevincDendi = false, t = 0;
   let balonUcus = false;
   const parmak = {};                              // parmak id → { k, x, y }
+  let koroBekle = 0;
+  // Okşarken rozetin beş yaprağı açılır. Sürüye katılan kuzular aynı renkleri sesle yankılar.
+  function rozetCiz(k, x, y, kucuk) {
+    const R = KZ15_RENK[k.renk], oran = kucuk ? .64 : 1;
+    const dolu = Math.min(5, Math.floor(k.ok * 5 + .001));
+    g.save(); g.translate(x,y); g.scale(oran,oran);
+    g.lineWidth = 1.65;
+    for (let j = 0; j < 5; j++) {
+      g.save(); g.rotate(j * Math.PI * .4);
+      g.fillStyle = j < dolu ? R.yumak : '#fff4e9';
+      g.strokeStyle = j < dolu ? R.koyu : '#b59b85';
+      g.beginPath(); g.ellipse(0,-8,4.2,6,0,0,Math.PI*2); g.fill(); g.stroke(); g.restore();
+    }
+    g.fillStyle = '#ffe293'; g.beginPath(); g.arc(0,0,3.8,0,Math.PI*2); g.fill(); g.restore();
+  }
+  function kuzuKorosu(ilk) {
+    if (t < koroBekle) return;
+    const yakin = KUZULAR.filter(k => k!==ilk && (k.durum==='takip'||k.durum==='bekle') && Math.abs(k.x-ilk.x)<420);
+    const sira = [ilk,...yakin];
+    koroBekle = t + .65 + .25*sira.length;
+    sira.forEach((k,j) => {
+      const cevap = () => {
+        if (k.durum!=='takip' && k.durum!=='bekle') return;
+        if (!k.sic) kz15Sicra(k,k.x,k.y,32+j*3,.4);
+        k.meleT=.75; k.notaT=.85;
+        ses('mee',{n:k.i%3,x:k.x}); ses('nota',{n:[0,2,4,6][k.i],x:k.x});
+      };
+      if(j===0) cevap(); else zaman(j*.28,cevap);
+    });
+  }
 
   // Kuzu yün topunun merkezi ve dokunma yarıçapı (dünya)
   function topMerkez(k) {
@@ -326,6 +356,7 @@ window.kuzu15Ciz = function (c, x, y, olcek, t, o) {
   }
 
   function kuzuAdim(k, dt) {
+    k.notaT = Math.max(0,(k.notaT || 0)-dt);
     k.itT = Math.max(0, k.itT - dt);
     k.ovus = Math.max(0, k.ovus - dt * 3); k.keyif = Math.max(0, k.keyif - dt * .9); k.meleT = Math.max(0, k.meleT - dt);
     k.gidik = Math.max(0, k.gidik - dt * 1.6); k.utanT = Math.max(0, k.utanT - dt);
@@ -667,6 +698,17 @@ window.kuzu15Ciz = function (c, x, y, olcek, t, o) {
       utangac: k.utanT > 0, tekGoz: k.tekGozT > 0, don: k.donT >= 0 ? k.don : 0, ponpon: k.ponpon, kulak: k.gidik * Math.sin(tm * 21) * .25
     });
     if (ucan) g.restore();
+    if (k.ok>=1 && !ucan && !k.uyudu && k.donT<0) {
+      const merkez = topMerkez(k);
+      rozetCiz(k,merkez.x-k.bak*7,merkez.y+4,true);
+      if(k.notaT>0){
+        const u=1-k.notaT/.85;
+        g.save();g.translate(merkez.x+18+8*u,merkez.y-35-24*u);g.rotate(-.18);
+        g.globalAlpha=Math.min(1,k.notaT*4);g.fillStyle=KZ15_RENK[k.renk].koyu;
+        g.beginPath();g.ellipse(0,0,5,3.3,-.32,0,Math.PI*2);g.fill();
+        g.strokeStyle=g.fillStyle;g.lineWidth=2.5;g.beginPath();g.moveTo(4,0);g.lineTo(4,-14);g.quadraticCurveTo(10,-14,12,-9);g.stroke();g.restore();
+      }
+    }
     if (k.durum === 'uyu' || (k.durum === 'final' && k.uyudu)) {   // uyuyan kuzu: başının üstünde yavaşça yükselen minik yün tüyü
       const m = topMerkez(k), u = (tm * .35 + k.faz) % 1, R = KZ15_RENK[k.renk];
       g.globalAlpha = Math.sin(u * Math.PI) * .8; g.fillStyle = R.acik;
@@ -687,9 +729,7 @@ window.kuzu15Ciz = function (c, x, y, olcek, t, o) {
     if (k.durum !== 'otla' && k.durum !== 'uyu') return;
     const d = Math.abs(P.x - k.x); if (d > 360) return;
     const a = (1 - d / 360) * .7, m = topMerkez(k), yy = m.y - m.r * .7 - 18 - Math.abs(Math.sin(tm * 2.2 + k.faz)) * 8;
-    g.globalAlpha = a * .35; g.fillStyle = '#fff6d8'; g.beginPath(); g.arc(m.x, yy, 11, 0, Math.PI * 2); g.fill();
-    g.globalAlpha = a; g.fillStyle = '#ffffff'; g.beginPath(); g.arc(m.x, yy, 4, 0, Math.PI * 2); g.fill();
-    g.globalAlpha = 1;
+    g.save(); g.globalAlpha = Math.min(1,a*1.4+.12); rozetCiz(k,m.x,yy,false); g.restore();
   }
   const pesteMi = k => ['takip', 'bekle', 'balon', 'in', 'final', 'kay'].indexOf(k.durum) >= 0;
   function suruCiz(tm) { for (const k of KUZULAR) if (pesteMi(k) || k.durum === 'katil' || KATMAN) { kuzuCiz(k, tm); ipVeYumakCiz(k); } }   // katman varsa çayırdaki kuzular da burada (Babaanne'nin arkasında)
@@ -747,7 +787,7 @@ window.kuzu15Ciz = function (c, x, y, olcek, t, o) {
       const k = isabet(x, y, false);
       if (k) { parmak[id] = { k, x, y }; oksa(k, .2, x, y); if (!k.sic && k.durum === 'otla') kz15Sicra(k, k.x, k.y, 10, .24); return true; }   // tek dokunuş da ilerleme; kuzu kabarıp hoplar
       const p = isabet(x, y, true);                 // peşteki kuzuya dokununca hoplar ve meler
-      if (p && !p.sic) { kz15Sicra(p, p.x, p.y, 34 + Math.random() * 14, .4); p.meleT = .7; ses('mee', { n: p.i % 3 }); return true; }
+      if (p) { kuzuKorosu(p); return true; }
       return false;                                 // boş yere dokunuş: hiçbir şey ilerlemez, Feza yürür
     },
     surukle(x, y, id) {
@@ -758,6 +798,19 @@ window.kuzu15Ciz = function (c, x, y, olcek, t, o) {
       return true;
     },
     birak(x, y, id) { const v = !!parmak[id]; delete parmak[id]; return v; }
+  });
+  addEventListener('keydown', e => {
+    if(e.repeat || (e.code!=='Enter' && e.code!=='Space') || DURUM!=='oyun' || P.ucus || P.kilit>0 || P.fade>0 ||
+      P.x<X0*T || P.x>X1*T || (e.target && /^(BUTTON|INPUT|SELECT|A|TEXTAREA)$/.test(e.target.tagName))) return;
+    let en=null,mesafe=142;
+    for(const k of KUZULAR){
+      if(k.durum!=='otla' && k.durum!=='uyu' && k.durum!=='takip' && k.durum!=='bekle')continue;
+      const d=Math.hypot(k.x-P.x,k.y-P.y);
+      if(d<mesafe){en=k;mesafe=d;}
+    }
+    if(!en)return;
+    if(en.durum==='takip'||en.durum==='bekle'){kuzuKorosu(en);return;}
+    const m=topMerkez(en);oksa(en,.2,m.x,m.y);
   });
 
   // Ortak okuma kancası (BILBO, YERLESIM, FINAL): kuzuların yeri; finalde kıvrılıp uyuyan kuzuları bu dosya çizer

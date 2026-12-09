@@ -647,6 +647,28 @@ function hkHalkaCiz(o, r, tm, on) {
     if (yil) { const p = 0.5 + 0.5 * Math.sin(tm * 3 + r.i); dglow('#fff4c8', r.x, y - ry - 6, 16 + 6 * p, 0.55 * a); hkYildiz(r.x, y - ry - 6, 7 + 2 * p, '#ffd77a', a); }
   }
 }
+// Midillinin hızına göre yaklaşan halkanın sıçrama yerini toynaklarla göster.
+// Dizi sıkıştığında ilk hedefe bakılır; yardım uçuşu ve finalde işaret gizlenir.
+function hkToynakIzi(o, tm) {
+  if (o.faz !== 'yol' || o.h > 18) return;
+  const r = hkSonrakiHalka(o);
+  if (!r || r.yardim) return;
+  const mesafe = r.v - o.v, hiz = Math.max(140, o.spd);
+  if (mesafe < 12 || mesafe > hiz * 1.12) return;
+  const tYuksel = clamp((r.lift + 35) / 440, .24, .55);
+  const v = r.v - hiz * tYuksel;
+  const x = o.dx + v, y = hkYolV(o,v) - 2;
+  const yakin = clamp(1 - Math.abs(o.v-v) / (hiz*.7),0,1);
+  const renk = r.tip === 'yil' ? HK_IC[0] : HK_IC[r.ci];
+  g.save(); g.strokeStyle = renk || HK_IC[0]; g.lineCap = 'round';
+  for (let i=0;i<2;i++) {
+    g.globalAlpha=.36+.5*yakin;g.lineWidth=3.4;
+    g.beginPath();g.ellipse(x+i*17-8,y-i*3,6,3.8,-.28,0.12*Math.PI,1.83*Math.PI);g.stroke();
+  }
+  const u=(tm*1.45)%1;
+  hkYildiz(lerp(x,r.x,u),lerp(y-4,r.y,u)-Math.sin(u*Math.PI)*26,4.8,HK_TOZ[0],Math.sin(u*Math.PI)*(.32+.4*yakin));
+  g.restore();
+}
 function hkMerdivenIzi(o, tm) {   // ard arda merdiven halkaları arasında yol gösteren ışık noktaları
   let on = null;
   for (const r of o.halkalar) {
@@ -856,7 +878,7 @@ TUR.kaydet('halkaMini', {
     hkParalaksCiz(o, tm);
     hkYolCiz(o, tm); hkFenerlerCiz(o, tm);
     const yolda = o.faz === 'yol' || o.faz === 'binis' || o.faz === 'hiz';
-    if (yolda) { hkMerdivenIzi(o, tm); for (const r of o.halkalar) hkHalkaCiz(o, r, tm, false); }
+    if (yolda) { hkToynakIzi(o, tm); hkMerdivenIzi(o, tm); for (const r of o.halkalar) hkHalkaCiz(o, r, tm, false); }
     if (o.faz === 'hiz') hkKemerCiz(o, tm, false);
     if (o.faz === 'bekle') {   // biniş öncesi: midilli yolun başında bekler, nazikçe başını sallar; eyerin üstünde davetkâr parıltı
       const x = o.kx, y = o.y0;

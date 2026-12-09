@@ -61,6 +61,42 @@
   const OB_K = 3;
   function tuval(w, h) { const c = document.createElement('canvas'); c.width = Math.max(2, Math.ceil(w * OB_K)); c.height = Math.max(2, Math.ceil(h * OB_K)); return c; }
   const KARE_OB = {};   // renk → tuval
+  const NAKIS = ['pati', 'cicek', 'kuzu', 'ay', 'kalp'];
+  const nakisResimleri = {};
+
+  // Aynı işleme yama, yorgan ve gökyüzü için yeniden örneklenir.
+  function nakisResmi(ad) {
+    if (nakisResimleri[ad]) return nakisResimleri[ad];
+    const c = tuval(48, 48), x = c.getContext('2d');
+    x.scale(OB_K, OB_K); x.translate(24, 24); x.lineJoin = 'round'; x.lineCap = 'round';
+    const kontur = '#734459', krem = '#fff2ce';
+    function ip(renk) { x.fillStyle = renk; x.fill(); x.strokeStyle = kontur; x.lineWidth = 1.5; x.stroke(); }
+    function ilmek(cx, cy, rx, ry, aci, renk) { x.beginPath(); x.ellipse(cx, cy, rx, ry, aci, 0, PI2); ip(renk); }
+    if (ad === 'pati') {
+      x.beginPath(); x.moveTo(0, -2); x.bezierCurveTo(4, -2, 12, 5, 11, 10); x.bezierCurveTo(9, 16, 3, 11, 0, 12);
+      x.bezierCurveTo(-4, 11, -11, 16, -12, 10); x.bezierCurveTo(-12, 5, -5, -2, 0, -2); ip(krem);
+      ilmek(-12,-5,3.3,5,-.5,krem); ilmek(-5,-12,3.5,5.5,-.15,krem); ilmek(4,-13,3.6,5.5,.17,krem); ilmek(12,-6,3.2,5,.48,krem);
+    } else if (ad === 'cicek') {
+      for (let i = 0; i < 6; i++) { const a = i * PI2 / 6; ilmek(Math.cos(a)*9, Math.sin(a)*9, 7.3, 4.5, a, '#fff0f3'); }
+      ilmek(0,0,5,5,0,'#ffc461');
+    } else if (ad === 'kuzu') {
+      ilmek(-3,9,2.5,7,0,'#977486'); ilmek(8,9,2.5,7,0,'#977486'); ilmek(-2,1,12.5,9,0,krem);
+      for(let i=0;i<4;i++) ilmek(-10+i*5,-5-Math.sin(i)*2,4.5,4,0,krem);
+      ilmek(10,-2,6,7,-.23,'#b49098'); ilmek(15,-7,4,2.1,-.45,krem);
+      x.fillStyle=kontur; x.beginPath(); x.arc(12,-3,1.25,0,PI2); x.fill();
+    } else if (ad === 'ay') {
+      x.beginPath(); x.moveTo(6,-16); x.bezierCurveTo(-20,-14,-17,16,5,15); x.bezierCurveTo(11,15,14,12,16,9);
+      x.bezierCurveTo(-1,13,-7,-7,6,-16); ip('#ffe3a0'); ilmek(12,-9,2,3.6,.45,krem);
+    } else {
+      x.beginPath(); x.moveTo(0,15); x.bezierCurveTo(-24,-1,-14,-21,0,-10); x.bezierCurveTo(15,-22,24,-1,0,15); ip('#ff9cb2');
+      x.strokeStyle=krem; x.lineWidth=1.5; x.beginPath(); x.moveTo(-10,-6); x.quadraticCurveTo(-9,-10,-6,-10); x.stroke();
+    }
+    return (nakisResimleri[ad] = c);
+  }
+
+  function nakisCiz(ad, x, y, cap) {
+    if (ad) g.drawImage(nakisResmi(ad), x-cap/2, y-cap/2, cap, cap);
+  }
 
   function yuvarlakKutu(x, x0, y0, w, h, r) {
     x.beginPath(); x.moveTo(x0 + r, y0); x.lineTo(x0 + w - r, y0); x.quadraticCurveTo(x0 + w, y0, x0 + w, y0 + r);
@@ -240,6 +276,7 @@
   // Kareler havada: boşlukların yanında, battaniyenin iki yanında ve üstünde süzülür (Feza'nın erişebileceği yükseklikte)
   const BEKLE_YER = [[-168, -46], [-150, 62], [166, -52], [152, 58], [12, -128]];
   function kur() {
+    S15.hatira = null; S15.hatiraRenk = null; S15.opucukT = -10; S15.opucukSay = 0;
     S15.slotlar.length = 0; S15.kareler.length = 0;
     for (let i = 0; i < SUT * SAT; i++) {
       const bos = BOS_SIRA.indexOf(i) >= 0;
@@ -266,7 +303,7 @@
     if (S15.kareler.length) return;
     const r = renkleriTopla();
     for (let i = 0; i < BOS_SIRA.length; i++) {
-      S15.kareler.push({ renk: r[i], hx: BEKLE_YER[i][0], hy: BEKLE_YER[i][1], x: BX + BEKLE_YER[i][0], y: BY + BEKLE_YER[i][1],
+      S15.kareler.push({ renk: r[i], nakis: NAKIS[i], hx: BEKLE_YER[i][0], hy: BEKLE_YER[i][1], x: BX + BEKLE_YER[i][0], y: BY + BEKLE_YER[i][1],
         durum: 'bekle', tut: null, u: 0, ax: 0, ay: 0, slot: null, faz: i * 1.3, gir: 0,
         vx: 0, vy: 0, tx: 0, ty: 0, sq: 0, hop: 1, iz: [], izT: 0, izA: 0, onX: 0, onY: 0 });
     }
@@ -286,7 +323,11 @@
     const s = enYakinBos(k.x, k.y);
     if (!s) { k.durum = 'bekle'; return; }
     s.hedef = k; k.slot = s; k.durum = 'uc'; k.u = 0; k.ax = k.x; k.ay = k.y; k.tut = null;
+    if (k.elle) hatiraSec(k);
     S15.sonIlerleme = S15.et;
+  }
+  function hatiraSec(k) {
+    if (!S15.hatira) { S15.hatira = k.nakis; S15.hatiraRenk = k.renk; }
   }
   // Pırıl'ın cümleleri (anahtarlar: scratchpad SES_ANAHTAR.md, önek p_yn_). Kayıt yoksa sessiz geçer; her cümle bir kez.
   function soyle(k) {
@@ -319,15 +360,19 @@
     // havadaki battaniyenin yeri (sinemada Babaanne'ye iner)
     if (S15.asama !== 'sinema' && S15.asama !== 'bitti') {
       // battaniye rüyada Feza'nın peşinden süzülür: hep görünen alanın üst-ortasında kalır (hangi sütundan girilirse girilsin)
-      const gw = typeof cv !== 'undefined' && cv.width && S ? cv.width / S : 1100, gh = typeof cv !== 'undefined' && cv.height && S ? cv.height / S : 560;
+      const gw = typeof cv !== 'undefined' && cv.width && S ? cv.width / S : 1100;
       let hx = BX, hy = BY;
+      S15.bsOlc = Math.min(1, gw / 416);
       if (S15.asama !== 'bekle' || P.x > BASLA_X - 300) {
-        hx = Math.max(cam.x + gw * 0.5, Math.min(cam.x + gw * 0.72, BX));
+        // Ortadaki örtüyle iki yanındaki hareketli yamalar aynı kadraja sığar.
+        const kenar = 200 * S15.bsOlc;
+        hx = Math.max(cam.x + gw * 0.5, Math.min(cam.x + gw * 0.72, BX, cam.x + gw - kenar));
+        if (Number.isFinite(S15.ax)) S15.ax = Math.max(cam.x + kenar, Math.min(cam.x + gw - kenar, S15.ax));
         hy = Math.max(cam.y + 150, BY);   // Feza'nın göz hizasının biraz üstü (minderin üstünde)
       }
       S15.ax = Number.isFinite(S15.ax) ? kar(S15.ax, hx, 1 - Math.exp(-dt * 2.2)) : hx;
       S15.ay = Number.isFinite(S15.ay) ? kar(S15.ay, hy, 1 - Math.exp(-dt * 2.2)) : hy;
-      S15.bsx = S15.ax + Math.sin(S15.bob * 0.7) * 3; S15.bsy = S15.ay + Math.sin(S15.bob * 1.1) * 5; S15.bsOlc = 1;
+      S15.bsx = S15.ax + Math.sin(S15.bob * 0.7) * 3; S15.bsy = S15.ay + Math.sin(S15.bob * 1.1) * 5;
     }
 
     if (DURUM === 'oyun' && !P.ucus && (S15.asama === 'bekle' || S15.asama === 'etkinlik' || S15.asama === 'tamam') && P.x > DUR_X) {
@@ -366,7 +411,8 @@
       if (!izde && k.izA <= 0 && k.iz.length) k.iz.length = 0;
       const ox = k.x, oy = k.y;
       if (k.durum === 'bekle') {
-        const tx = S15.bsx + k.hx + Math.sin(S15.bob * 0.9 + k.faz) * 6, ty = S15.bsy + k.hy + Math.sin(S15.bob * 1.4 + k.faz) * 7;
+        const tx = S15.bsx + (k.hx + Math.sin(S15.bob * 0.9 + k.faz) * 6) * S15.bsOlc;
+        const ty = S15.bsy + (k.hy + Math.sin(S15.bob * 1.4 + k.faz) * 7) * S15.bsOlc;
         k.x = kar(k.x, tx, 1 - Math.exp(-dt * 5)); k.y = kar(k.y, ty, 1 - Math.exp(-dt * 5));
       } else if (k.durum === 'tut') {   // parmağın peşinden yaylı gelir (gecikip sallanarak)
         const ax = (k.tx - k.x) * 260 - k.vx * 22, ay = (k.ty - k.y) * 260 - k.vy * 22;
@@ -379,13 +425,14 @@
         k.y = (1 - u) * (1 - u) * k.ay + 2 * (1 - u) * u * my + u * u * sy;
         k.vx = (k.x - ox) / dt; k.vy = (k.y - oy) / dt;
         if (k.u >= 1) {   // pıt!
-          const s = k.slot; s.renk = k.renk; s.hedef = null; s.pop = 0; k.durum = 'yerde';
+          const s = k.slot; s.renk = k.renk; s.nakis = k.nakis; s.hedef = null; s.pop = 0; k.durum = 'yerde';
           // komşu kareler dalgalanır (yakından uzağa)
           for (const o of S15.slotlar) if (o !== s && o.renk) { const d = Math.abs((o.i % SUT) - (s.i % SUT)) + Math.abs(Math.floor(o.i / SUT) - Math.floor(s.i / SUT)); o.w0 = S15.t + d * 0.09; o.wA = 1 / (0.6 + d * 0.5); }
           S15.parla = 1; parilti(sx, sy, 10, 80);
           const kalan = bosKalan();
           try { OLAY.emit('yunKareOturdu', { x: sx, y: sy, kalan, renk: k.renk }); } catch (e) { /* önemsiz */ }
           if (kalan === 0 && S15.asama === 'etkinlik') {
+            if (!S15.hatira) hatiraSec(S15.kareler[S15.kareler.length - 1]);
             S15.asama = 'tamam'; S15.tamamT = 0;
             if (window.BABAANNE15 && !BABAANNE15.st.sahip) BABAANNE15.poz('or', 2.2);   // son ilmeği atar
             try { OLAY.emit('yunBattaniyeTamam', { x: BX, y: BY }); } catch (e) { /* önemsiz */ }
@@ -485,11 +532,46 @@
   const Z = { otur: 0, oturB: 0.22, indir: 0.3, indirB: 2.6, yat: 2.0, yatB: 3.3, ort: 3.2, ortU: 3.5, ortB: 6.2, dik: 6.4,
     bilbo: 6.9, kabar: 7.4, kabarB: 10.8, cik: 10.8, silk: 11.3, yat2: 12.4,
     saril: 11.6, sarilU: 13.6, yildiz: 14.2, uyku: 17.0, ip: 21.0, ipB: 25.0, kalp: 25.0, kalpB: 29.0, bitti: 34.0 };
+  function hatiraYerles(t) {
+    const u=arasi(t, Z.yildiz+.2, Z.yildiz+4.3);
+    S15.aniX=kar(FX+21,HX,u)+Math.sin(u*Math.PI*2)*42;
+    S15.aniY=kar(FY-30,HY+(S15.hdy||0)+12,u)-Math.sin(u*Math.PI)*18;
+  }
+
+  function iyiGeceler() {
+    if (S15.asama!=='sinema' || DURUM!=='oyun' || S15.ft<Z.yildiz+.6 || S15.ft>Z.kalpB || S15.ft-S15.opucukT<2.3) return false;
+    S15.opucukT=S15.ft; S15.opucukSay++;
+    mz('yildiz',{n:3+(S15.opucukSay%3)});
+    parilti(S15.aniX,S15.aniY,9,55);
+    OLAY.emit('yunHatiraOpucugu',{nakis:S15.hatira,renk:S15.hatiraRenk});
+    return true;
+  }
+
+  function hatiraCiz() {
+    const t=S15.ft, gor=arasi(t,Z.yildiz+.2,Z.yildiz+1.1)*(1-arasi(t,Z.kalpB,Z.kalpB+2));
+    if (!gor || !S15.hatira) return;
+    const x=S15.aniX, y=S15.aniY, yas=t-S15.opucukT;
+    const cevap=arasi(yas,0,.28)*(1-arasi(yas,1,1.9));
+    g.save(); g.globalAlpha=gor;
+    const r=19+arasi(t,Z.yildiz+.3,Z.yildiz+4)*13+Math.sin(t*2)*1.5+cevap*6;
+    g.drawImage(OB.pembe,x-r*2,y-r*2,r*4,r*4);
+    g.fillStyle=S15.hatiraRenk; g.strokeStyle='#ffdcb1'; g.lineWidth=2.4;
+    g.beginPath(); g.arc(x,y,r,0,PI2);g.fill();g.stroke();
+    g.save();g.setLineDash([2.7,4.2]);g.strokeStyle='#fff2de';g.lineWidth=1.65;
+    g.beginPath();g.arc(x,y,r-4,0,PI2);g.stroke();g.restore();
+    nakisCiz(S15.hatira,x,y,r*1.85);
+    if (yas>=.42 && yas<1.95) {
+      const u=arasi(yas,.42,1.95), ex=kar(S15.ba.x+36,x,u), ey=kar(ZY-62,y,u)-Math.sin(u*Math.PI)*34;
+      nakisCiz('kalp',ex,ey,15+Math.sin(u*Math.PI)*21);
+    }
+    g.restore();
+  }
   function sinemaAdim(dt) {
     S15.ft += dt;
     // Babaanne yerine varmadan örtme başlamaz (uzaktan geliyorsa sahne onu bekler)
     if (S15.asama === 'sinema' && S15.ft > Z.ort - 0.2 && Math.abs(S15.ba.x - BAX) > 6 && S15.ft < Z.dik) S15.ft -= dt;
     const t = S15.ft, B = S15.ba;
+    hatiraYerles(t);
     P.kilit = Math.max(P.kilit || 0, 0.3); P.buf = 0;
     if (S15.asama === 'sinema') { P.ucus = UCUS; P.x = FX; P.y = ZY; P.vx = P.vy = 0; P.ground = true; }
     B.gecis = Math.min(1, B.gecis + dt / (B.gecisSure || 0.45));
@@ -561,6 +643,7 @@
         let sc = s.bos ? kar(1.35, 1, p) : 1, dy = 0;
         if (s.w0 && S15.t > s.w0 && S15.t < s.w0 + 1.2) { const d = S15.t - s.w0, w = Math.sin(d * 16) * Math.exp(-d * 4.5) * s.wA; sc *= 1 + 0.12 * w; dy = -5 * w; }
         kareYap(g, s.renk, s.sx, s.sy + dy, sc, 0);
+        nakisCiz(s.nakis, s.sx, s.sy + dy, 37*sc);
       } else {
         // boş yer: koyu yumuşak çukur + nabız gibi atan sıcak ışık (ipucu)
         g.fillStyle = 'rgba(52,36,84,0.55)'; yuvarlakKutu(g, s.sx - K / 2 + 2, s.sy - K / 2 + 2, K - 4, K - 4, 9); g.fill();
@@ -613,6 +696,7 @@
       g.save(); g.transform(ux * ek, uy * ek, vx * ek, vy * ek, cx, cy);
       const ob = kareCiz(rn), p = 6 / K;
       g.drawImage(ob, -0.5 - p, -0.5 - p, 1 + 2 * p, 1 + 2 * p);
+      nakisCiz(s && s.nakis, 0, 0, .8);
       g.restore();
     }
     // krem kenar ilmeği (dış çevre)
@@ -651,6 +735,7 @@
     o.poz = once ? (Math.abs(bb.v || 0) > 25 ? 'kos' : 'otur') : t < Z.kabar ? 'kos' : t < Z.silk ? 'yuru' : t < Z.yat2 ? 'silkelen' : 'uyu';
     o.yon = once ? (bb.yon || -1) : -1;
     o.kuyruk = o.poz === 'uyu' ? 0.15 : 1; o.agiz = null; o.faz = tm * 2;
+    const yas=t-S15.opucukT; o.ruya=arasi(yas,.3,.65)*(1-arasi(yas,1.4,2.05));
     g.globalAlpha = t < Z.kabar ? 1 - arasi(t, Z.kabar - 0.35, Z.kabar - 0.15) : arasi(t, Z.cik, Z.cik + 0.2);
     const dr = bb.derin || 0;
     try { bilbo15Ciz(g, bb.x, ZY - 12 * dr, 1 - 0.1 * dr, tm, o); } catch (e) { /* Bilbo hatası finali durdurmasın */ }
@@ -687,6 +772,7 @@
     o.poz = B.poz; o.yon = B.yon; o.ifade = B.ifade; o.faz = B.faz; o.sepet = B.poz !== 'ort' && B.poz !== 'saril' && B.poz !== 'otur_saril' && B.pozOnce !== 'otur_saril';
     o.pozB = B.pozOnce; o.gecis = yum(B.gecis); o.yuruK = 0; o.yuruKB = 0; o.bak = 0;
     o.u = B.u || 0; o.oksa = B.poz === 'otur_saril' && S15.ft > Z.sarilU; o.battaniye = false; o.puf = false;
+    o.opucukYasi=S15.ft-S15.opucukT;
     const yakin = Math.abs(B.x - P.x) < 80 && S15.asama !== 'sinema' && S15.asama !== 'bitti' ? 1 : (S15.asama === 'sinema' && Math.abs(B.x - FX) < 80 ? 1 : 0);
     S15.baDerin = kar(S15.baDerin || 0, yakin, 0.08);
     const dr = S15.baDerin;
@@ -762,6 +848,7 @@
     obHazirla();
     const sinema = S15.asama === 'sinema' || S15.asama === 'bitti';
     yildizKalpCiz();
+    if (sinema) hatiraCiz();
     if (sinema || S15.asama === 'yuru') kuzularCiz();
     if (sinema) babaanneCiz(tm);
     // battaniye: havada (ya da Babaanne'nin ellerinde, örtme başlayana dek)
@@ -801,9 +888,10 @@
       g.globalAlpha = gir;
       g.save(); g.translate(k.x, k.y + hy + (sy < 1 && k.durum === 'bekle' ? (1 - sy) * K * 0.5 : 0));
       if (ang) g.rotate(ang);
-      g.scale(sx * sc, sy * sc);
+      g.scale(sx * sc * S15.bsOlc, sy * sc * S15.bsOlc);
       if (ang) g.rotate(-ang);
       kareYap(g, k.renk, 0, 0, 1, k.durum === 'bekle' ? Math.sin(S15.bob * 1.2 + k.faz) * 0.08 : 0);
+      nakisCiz(k.nakis, 0, 0, 37);
       g.restore();
       g.globalAlpha = 1;
     }
@@ -828,20 +916,26 @@
 
   // ════════════════ dokunma ════════════════
   function dokun(x, y, id) {
+    if (S15.asama === 'sinema') {
+      if (Math.hypot(x-S15.aniX,y-S15.aniY)<72 || (x>FX-90 && x<FX+150 && y>FY-115 && y<ZY+25)) return iyiGeceler();
+      return false;
+    }
     if (S15.asama !== 'etkinlik' && S15.asama !== 'bekle') return false;
     if (S15.asama === 'bekle') { if (P.x < BASLA_X - 300) return false; S15.asama = 'etkinlik'; S15.et = 0; S15.sonIlerleme = 0; soyle('p_yn_final_kare'); }
     // bekleyen kareye isabet → tut (sürüklenebilir; bırakınca en yakın boşa uçar)
     let en = null, ed = 46;
     for (const k of S15.kareler) { if (k.durum !== 'bekle') continue; const d = Math.hypot(k.x - x, k.y - y); if (d < ed) { ed = d; en = k; } }
+    if (en) en.elle = true;
     if (en) { en.durum = 'tut'; en.tut = id; en.ox = en.x - x; en.oy = en.y - y; en.tx = en.x; en.ty = en.y - 8; en.vx = 0; en.vy = -120; en.sq = 1; S15.sonIlerleme = S15.et; mz('pof', { n: 3 }); return true; }
     // boş yere isabet → en yakın bekleyen kare oraya uçar
     for (const s of S15.slotlar) {
       if (!s.bos || s.renk || s.hedef) continue;
       const [sx, sy] = slotXY(s);
-      if (Math.abs(x - sx) < K * 0.6 && Math.abs(y - sy) < K * 0.6) {
+      if (Math.abs(x - sx) < K * 0.6 * S15.bsOlc && Math.abs(y - sy) < K * 0.6 * S15.bsOlc) {
         let k2 = null, d2 = 1e9;
         for (const k of S15.kareler) { if (k.durum !== 'bekle') continue; const d = Math.hypot(k.x - sx, k.y - sy); if (d < d2) { d2 = d; k2 = k; } }
         if (!k2) return false;
+        hatiraSec(k2);
         s.hedef = k2; k2.slot = s; k2.durum = 'uc'; k2.u = 0; k2.ax = k2.x; k2.ay = k2.y; S15.sonIlerleme = S15.et;
         return true;
       }
@@ -857,5 +951,6 @@
     return false;
   }
 
-  YUN15.durak({ ad: 'final', x0: 1900, x1: 2040, kur, adim, cizArka, ciz, dokun, surukle, birak });
+  addEventListener('keydown',e=>{ if(e.code==='KeyE' && !e.repeat && iyiGeceler()) e.preventDefault(); });
+  YUN15.durak({ ad: 'final', x0: BASLA_X / T, x1: 2040, kur, adim, cizArka, ciz, dokun, surukle, birak });
 })();

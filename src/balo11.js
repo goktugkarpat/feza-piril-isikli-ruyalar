@@ -141,6 +141,7 @@ TUR.kaydet('ayBalosu', {
     o.faz = 'bekle'; o.t = 0; o.tt = 0; o.doruk = false; o.ev = {}; o.isP = 0; o.isindi = false; o.r = o.r || 2.4 * T;
     o.box = { x0: o.x - 460, y0: o.y - 600, x1: o.x + 460, y1: o.y + 85 }; o.gen = 420; o.rK = 1; o.ox = o.x; o.oy = o.y; o.yon = 1; o.topN = 4;
     o.velaX = o.x - 120; o.velaD = 'dur'; o.velaT = 0;
+    o.dansAn = -10; o.dansAdimi = 0;
     o.V = { yon: 1, poz: 'dur', mutlu: 1, faz: 0, don: 0, pelerin: null, golgeYok: false, bebek: null, alfa: 1, el: 0, uyku: false };
     o.H = { yon: 1, mutlu: 1, kik: 0, alfa: 1, ton: 0, el: 0, uyku: false, isik: 1 };
     o.Y = { kanat: undefined, yon: 1, uyku: false, goz: 1, mutlu: 1 };
@@ -199,6 +200,7 @@ TUR.kaydet('ayBalosu', {
     if (o.faz !== 'bekle') bl11BSutun(o, tm, a, nb);
     bl11BTas(o, tm, a, nb);
     if (o.faz === 'bekle') { bl11BVelaBekle(o, tm); return; }
+    if (a>=9 && a<BL11B_DORUK) bl11BAdimlariCiz(o);
     bl11BToplar(o, tm, a);
     bl11BPasta(o, tm, a, nb);
     bl11BHayaletler(o, tm, a, nb, false);
@@ -360,9 +362,38 @@ function bl11BAile(o, tm, a, nb) {
   const vX = lerp(o.velaX, vx1, git) + (a > 9 && poz < 1 ? Math.sin((a - 9) * BL11B_PI2 / (BL11B_OLCU * 2)) * 10 : 0), vY = o.y - zip(2) - (a < 1.2 ? Math.sin(git * Math.PI) * 14 : 0);
   V.yon = P.x < vX ? -1 : 1; V.faz = a + 0.1; V.pelerin = null; V.golgeYok = false; V.bebek = null; V.alfa = 1; V.el = 0;
   const olc = Math.floor(a / BL11B_OLCU); V.don = a > 9 && poz < 0.5 && olc % 4 === 3 ? (a % BL11B_OLCU) / BL11B_OLCU : 0;
+  const esAn = a-o.dansAn;
+  if(esAn>=0 && esAn<.85) V.don = smooth(esAn/.85);
   V.poz = a < 1.2 ? 'sevin' : a < 9 ? (a < 4 ? 'el' : 'sasir') : poz > 0.5 ? (a > 32 ? 'el' : 'sevin') : dor ? 'sevin' : 'dans';
   if (a >= 4 && a < 9 && a > 6.8) V.poz = 'alkis';
-  vampirCiz(g, 'kiz', vX, vY, 1, tm, V);
+  const esZip = esAn>=0 && esAn<.85 ? Math.sin(Math.PI*esAn/.85)*17 : 0;
+  vampirCiz(g, 'kiz', vX, vY-esZip, 1, tm, V);
+}
+
+// Çocuk ışıklı ayak izlerine veya dans eden ikiliye dokunabilir.
+// Her dokunuşa Vela eşlik eder; valsin süresi ve uyanış akışı değişmez.
+function bl11BAdimlariCiz(o){
+  const x=(o.ox+bl11BVelaYer(o))/2, yon=bl11BSag(o);
+  const ritim=(o.t-9)/BL11B_VUR, secilen=o.dansAdimi%3;
+  g.save();
+  for(let i=0;i<3;i++){
+    const xx=x+(i-1)*28*yon,yy=o.y+2+(i%2)*6;
+    const canli=i===secilen;
+    bl11BIsikE(g,canli?'#ffe6ac':'#c8bbff',xx,yy,19,7,canli ? .55+.18*Math.cos(ritim*6.2832) : .18);
+    g.fillStyle=canli?'#ffe6ac':'#bdb3d9';g.globalAlpha=canli ? .93 : .55;
+    g.beginPath();g.ellipse(xx,yy,6.5,3.2,-.36*yon,0,6.2832);g.fill();
+    g.beginPath();g.ellipse(xx-7*yon,yy+2.5,2.3,2,0,0,6.2832);g.fill();
+    g.globalAlpha=1;
+  }
+  g.restore();
+}
+function bl11BDansaKatil(o){
+  if(!o || o.faz!=='final' || o.t<9 || o.t>=BL11B_DORUK || o.t-o.dansAn<.32)return;
+  o.dansAn=o.t; o.dansAdimi++;
+  if(P.ground && !P.ucus){P.vy=-300;P.ground=false;}
+  const x=(o.ox+bl11BVelaYer(o))/2;
+  burst(x,o.y-4,8,['#ffdfac','#d8c8ff','#edf7ff'],72,.65,4);
+  bl11BSfx('valsAdim',o.dansAdimi%3);
 }
 
 // ═══════════════════════════════ hayaletler (havada vals eden iki çift) ═══════════════════════════════
@@ -439,9 +470,17 @@ function bl11BYagmur(o, tm, a) {
 // ═══════════════════════════════ dokunma: Ay taşına dokununca final başlar ═══════════════════════════════
 addEventListener('pointerdown', e => {
   if (typeof BOLUM_NO === 'undefined' || BOLUM_NO !== 11 || DURUM !== 'oyun' || e.target !== cv || P.ucus || P.fade > 0) return;
-  const o = BALO11.o; if (!o || o.faz !== 'bekle' || Math.abs(P.x - o.x) > 12 * T) return;
+  const o = BALO11.o; if (!o || Math.abs(P.x - o.x) > 12 * T) return;
   if (e.button != null && e.button !== 0) return;
   if (typeof dugmede === 'function' && dugmede(e.clientX, e.clientY)) return;
   const r = cv.getBoundingClientRect(), wx = cam.x + (e.clientX - r.left) * DPR / S, wy = cam.y + (e.clientY - r.top) * DPR / S;
+  if(o.faz==='final'){
+    if(Math.abs(wx-(o.ox+bl11BVelaYer(o))/2)<145 && wy>o.y-155 && wy<o.y+40)bl11BDansaKatil(o);
+    return;
+  }
   if (((wx - o.x) / 60) ** 2 + ((wy - (o.y - 55)) / 70) ** 2 < 1) bl11BBasla(o);
+});
+addEventListener('keydown',e=>{
+  if(!e.repeat && DURUM==='oyun' && (e.code==='Space'||e.code==='Enter') &&
+      !(e.target && /^(BUTTON|INPUT|A|SELECT|TEXTAREA)$/.test(e.target.tagName))) bl11BDansaKatil(BALO11.o);
 });

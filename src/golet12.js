@@ -66,7 +66,7 @@ for (let i = 0; i < 56; i++) GL.iz.push({ on: false, x: 0, y: 0, t: 0, yon: 1, g
 const GL12_EKMEK = { cool: 0, throwT: 0, count: 0, eaten: 0, last: null, hand: [22,-34],
   pool: Array.from({length:6},()=>({on:false,phase:0,t:0,x:0,y:0,sx:0,sy:0,tx:0,ty:0,portions:0,spin:0})) };
 function gl12EkmekSepetVurdu(K,wx,wy) { const p=gl12Nokta(K,77,-37);return Math.hypot(wx-p.x,wy-p.y)<gl12DokunYari(61); }
-function gl12EkmekAt(wx,wy) {
+function gl12EkmekAt(wx,wy,hedef) {
   const K=GL.kayik&&GL.kayik.k;
   if(!gl12Aktif()||DURUM!=='oyun'||!K||P.ucus!==GL.kayik||K.faz!=='yol'||GL12_EKMEK.cool>0||!Number.isFinite(wx)||!Number.isFinite(wy))return false;
   let b=null;for(const q of GL12_EKMEK.pool)if(!q.on){b=q;break;}if(!b)return false;
@@ -76,6 +76,7 @@ function gl12EkmekAt(wx,wy) {
   if(Math.abs(x-K.x)<130)x=K.x+K.yon*165;
   x=clamp(x,GL12_SU.x0+45,GL12_SU.x1-45);
   b.on=true;b.phase=0;b.t=0;b.sx=P.x+K.yon*17;b.sy=P.y-37;b.x=b.sx;b.y=b.sy;b.tx=x;b.ty=clamp(wy,GL12_ON_Y+2,GL12_ON_Y+22);b.portions=3;b.spin=GL12_EKMEK.count*.8;
+  b.hedef = hedef || null;
   GL12_EKMEK.cool=.9;GL12_EKMEK.throwT=.85;GL12_EKMEK.last=b;GL12_EKMEK.count++;
   const V=gl12V();if(V)V.ekmek=GL12_EKMEK.count;
   gl12Olay('k12EkmekAt',{x:b.tx,y:b.ty,n:GL12_EKMEK.count});
@@ -94,7 +95,7 @@ function gl12EkmekAdim(dt) {
 }
 function gl12EkmekHedef(s) {
   if(s.yemT>GL.t)return null;
-  let b=null,d=850;for(const q of GL12_EKMEK.pool){if(!q.on||q.phase!==1||q.portions<=0)continue;const z=Math.abs(q.x-s.x);if(z<d){d=z;b=q;}}
+  let b=null,d=850;for(const q of GL12_EKMEK.pool){if(!q.on||q.phase!==1||q.portions<=0)continue;if(q.hedef && q.hedef!==s && q.portions===3 && q.t<2.7)continue;const z=Math.abs(q.x-s.x);if(z<d){d=z;b=q;}}
   return b;
 }
 function gl12EkmekCiz(c,tm) {
@@ -1571,7 +1572,19 @@ function gl12T3Adim(dt, binisli, K) {
     }
     if (s.kacT > 0) { hx = s.x + s.yon * 200; vmax = 160; hz = 0.75; }
     if(yem){s.kacT=0;const yon=Math.sign(yem.x-s.x)||s.yon;hx=yem.x-yon*39*s.s;hy=yem.y+3;hz=.035;vmax=285;
-      if(Math.hypot(s.x+s.yon*43*s.s-yem.x,s.y-yem.y)<25&&s.z<.25){yem.portions--;s.yemT=GL.t+1.7;s.yemPop=1.3;s.opT=1.2;GL12_EKMEK.eaten++;gl12Halka(yem.x,yem.y,12,1.25,.8);gl12Sicrat(yem.x,yem.y,3,.3);gl12Olay('k12SazanYedi',{x:s.x,n:GL12_EKMEK.eaten});}
+      if(Math.hypot(s.x+s.yon*43*s.s-yem.x,s.y-yem.y)<25&&s.z<.25){
+        yem.portions--;s.yemT=GL.t+1.7;s.yemPop=1.3;s.opT=1.2;GL12_EKMEK.eaten++;
+        gl12Halka(yem.x,yem.y,12,1.25,.8);gl12Sicrat(yem.x,yem.y,3,.3);gl12Olay('k12SazanYedi',{x:s.x,n:GL12_EKMEK.eaten});
+        // Tapped carp answers first; finish sharing the loaf for a staggered school leap.
+        if(yem.hedef===s || yem.portions===0) s.sicramaBas=GL.t;
+        if(yem.portions===0){
+          let delay=.24;
+          for(const friend of GLT3.sazan){
+            if(friend===s||Math.abs(friend.x-yem.x)>340||delay>.5)continue;
+            friend.sicramaBas=GL.t+delay;delay+=.25;
+          }
+        }
+      }
     }
 
     const hedefV = clamp((hx - s.x) * 0.9, -vmax, vmax);
@@ -1656,13 +1669,23 @@ function gl12SazanCiz(c, tm) {   // su katmanında (kayığın ve her şeyin alt
   for (const s of GLT3.sazan) {
     const L = 100 * s.s;
     if (!gl12Ekranda(s.x, L)) continue;
+    const u = (GL.t - s.sicramaBas) / 1.08, leaping = u >= 0 && u <= 1;
+    const jump = leaping ? Math.sin(Math.PI*u) : 0;
+    if (leaping) {
+      c.save(); c.strokeStyle='rgba(230,255,249,.65)'; c.lineWidth=1.6;
+      for (let j=0;j<5;j++){
+        const q=(u+j*.06)%1, px=s.x+(j-2)*q*17, py=s.y-Math.sin(q*Math.PI)*(24+j*4);
+        c.beginPath(); c.moveTo(px,py); c.lineTo(px+(j-2)*.8,py+2.5); c.stroke();
+      }
+      c.beginPath();c.ellipse(s.x,s.y+4,13+u*36,2+u*6,0,0,Math.PI*2);c.stroke();c.restore();
+    }
     const a = 0.64 - s.z * 0.42;   // suyun altında: yüzeye yaklaştıkça belirginleşir
     const kuy = Math.sin(s.kuyruk) * 0.35, sal = Math.sin(s.kuyruk * 0.5) * 0.04;
     const op = s.opT > 0 ? Math.sin((1.2 - s.opT) / 1.2 * Math.PI) : 0;
     c.save();
-    c.translate(s.x, s.y-Math.sin((s.yemPop||0)/1.3*Math.PI)*4); c.scale(s.yon * s.s, s.s * (0.92 + 0.08 * (1 - s.z)));
-    c.rotate(sal - op * 0.22);
-    c.globalAlpha = a;
+    c.translate(s.x, s.y-Math.sin((s.yemPop||0)/1.3*Math.PI)*4-jump*56); c.scale(s.yon * s.s, s.s * (0.92 + 0.08 * (1 - s.z)));
+    c.rotate(sal - op * 0.22 - (leaping ? .48*Math.sin(u*Math.PI*2) : 0));
+    c.globalAlpha = a+(1-a)*jump;
     const R = GL12_SAZAN_RENK[s.renk];
     c.fillStyle = R.k;   // kuyruk (karede salınır)
     c.save(); c.translate(-44, 0); c.rotate(kuy);
@@ -1731,9 +1754,11 @@ function gl12T3Dokun(wx, wy) {
     }
   }
   for (const s of GLT3.sazan) {
-    if (Math.abs(wx - s.x) < 50 * s.s && Math.abs(wy - s.y) < 18 * s.s) {
+    const leapU = (GL.t-s.sicramaBas)/1.08;
+    const fishY = s.y - (leapU>=0&&leapU<=1 ? 56*Math.sin(Math.PI*leapU) : 0);
+    if (Math.abs(wx - s.x) < 54 * s.s && Math.abs(wy - fishY) < Math.max(24,21*s.s)) {
       const K=GL.kayik&&GL.kayik.k;
-      if(K&&P.ucus===GL.kayik&&K.faz==='yol'&&Math.abs(wx-K.x)<430){gl12EkmekAt(wx,wy);return true;}
+      if(K&&P.ucus===GL.kayik&&K.faz==='yol'&&Math.abs(wx-K.x)<430){gl12EkmekAt(wx,wy,s);return true;}
       s.kacT = 1.1; s.yon = -s.yon; s.z = 0.2;   // kuyruk çırpıp döner, biraz sonra yine gelir
       gl12Halka(s.x, s.y, 14, 1.2, 0.9); gl12Sicrat(s.x - s.yon * 40 * s.s, s.y, 5, 0.6);
       gl12Olay('k12SazanDokun', { x: s.x });
@@ -1954,6 +1979,17 @@ function gl12Dokun(wx, wy) {
   }
   return vurdu;
 }
+if(gl12Aktif()) addEventListener('keydown',e=>{
+  if(e.code!=='KeyE'||e.repeat||DURUM!=='oyun'||!GL.kayik||P.ucus!==GL.kayik)return;
+  const K=GL.kayik.k;
+  let next=null,dist=330;
+  for(const fish of GLT3.sazan){
+    const dx=Math.abs(fish.x-K.x);
+    if(dx<dist){next=fish;dist=dx;}
+  }
+  const x=next?next.x:K.x+K.yon*175;
+  if(gl12EkmekAt(x,GL12_ON_Y+11,next))e.preventDefault();
+});
 if (typeof cv !== 'undefined' && cv && cv.addEventListener) {
   cv.addEventListener('pointerdown', e => {
     if (!gl12Aktif() || typeof DURUM === 'undefined' || DURUM !== 'oyun' || !GL.golet || typeof cam === 'undefined') return;

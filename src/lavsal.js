@@ -384,11 +384,43 @@ function ls5DrawWake(o,tm){
   // living companion, rather than unrelated birds replacing the mini's friend.
   for(let i=0;i<5;i++){const u=(tm*.65+i/5)%1,x=o.mx-95-u*180,y=o.my+26+Math.sin(i*1.4+tm)*5;g.save();g.globalAlpha=(1-u)*.28;g.fillStyle=i%2?'#ffc87e':'#e37c9f';g.beginPath();g.ellipse(x,y,10-u*4,1.8,-.12,0,Math.PI*2);g.fill();g.restore();}
 }
+// Open blossoms leave a souvenir on the stern. The moving petal stream
+// bends toward the next blossom's real height when it comes into view.
+function ls5PetalCurrent(o,tm){
+  if(o.faz!=='yol')return;
+  const flower=o.flowers.find(f=>!f.opened && f.x>o.mx+50 && f.x<o.mx+430);
+  if(!flower)return;
+  const distance=flower.x-o.mx, fromY=o.my-39, strength=Math.min(1,(distance-50)/85,(430-distance)/75);
+  if(strength<=0)return;
+  g.save();
+  for(let i=0;i<5;i++){
+    const u=(tm*.43+i/5)%1, ease=u*u*(3-2*u);
+    const x=o.mx+45+(distance-64)*u, y=fromY+(flower.y-fromY)*ease-Math.sin(u*Math.PI)*15;
+    g.globalAlpha=Math.sin(u*Math.PI)*strength*.82;
+    g.fillStyle=i%2?'#a3edce':'#ffe6a3';
+    g.beginPath();g.ellipse(x,y,4.6,1.9,Math.atan2((flower.y-fromY)*6*u*(1-u),distance-64),0,Math.PI*2);g.fill();
+  }
+  g.restore();
+}
+function ls5FlowerSouvenirs(o,tm){
+  for(const flower of o.flowers){
+    if(!flower.opened)continue;
+    const i=flower.index, x=-72+i*12, y=-16-i%2*6;
+    const growth=smooth(clamp(flower.age/.82,0,1));
+    g.save();g.translate(x,y);g.scale(growth,growth);
+    g.strokeStyle='#648e7e';g.lineWidth=1.65;g.beginPath();g.moveTo(0,12);g.quadraticCurveTo(1,4,0,-1);g.stroke();
+    const shade=['#ffb294','#97e3ce','#f1afcd'][i];
+    for(let j=0;j<5;j++){const a=j*Math.PI*2/5+Math.sin(tm*1.3+i)*.08;
+      g.fillStyle=shade;g.beginPath();g.ellipse(Math.cos(a)*4,Math.sin(a)*4,4,2.6,a,0,Math.PI*2);g.fill();}
+    g.fillStyle='#fff1bf';g.beginPath();g.arc(0,0,2.4,0,Math.PI*2);g.fill();g.restore();
+  }
+}
 function ls5DrawBoat(o,tm){
   const active=P.ucus===o, x=active?o.mx:o.done?o.mx:o.kx+30,y=active?o.my:o.done?o.my+Math.sin((o.dockT||0)*1.1)*2:o.ky+3+Math.sin(tm*1.35)*5;
   dglow('#ffb48e',x,y+38,130,.23);
   g.save();g.translate(x,y);g.rotate(active||o.done?o.rot:Math.sin(tm*1.2)*.012);
   g.drawImage(ls5RaftArt(),-200,-78,400,160);
+  ls5FlowerSouvenirs(o,tm);
   if(!active)g.drawImage(ls5RaftRimArt(),-200,-78,400,160);
   g.restore();
   if(!active&&!o.done){for(let i=0;i<3;i++){const u=(tm*.32+i/3)%1;ls5Star(x-24+Math.sin(i*2)*26,y-55-u*70,5.5,tm*.4+i,'#ffe5b8',Math.sin(u*Math.PI)*.8);}}
@@ -404,6 +436,7 @@ TUR.kaydet('volkanSal',{
     ls5DrawSteam(o,tm);ls5DrawGorge(o,tm);ls5DrawStream(o,tm);ls5DrawDock(o,tm);ls5ShoreFlowers(o,tm);for(const a of o.arches)ls5Arch(o,a,tm,false);ls5Sunbird(o,tm);
     for(const s of o.seeds){if(s.x<cam.x-80||s.x>cam.x+VW+80||s.al&&s.t>.7)continue;const u=s.al?clamp(s.t/.7,0,1):0;const yy=s.y+Math.sin(tm*1.7+s.index)*6-u*36;
       dglow(LS5_RENK[s.index],s.x,yy,24+u*15,(1-u)*.25);ls5Star(s.x,yy,7*(1+u*.5),tm*.4+s.index,LS5_RENK[s.index],1-u);}
+    ls5PetalCurrent(o,tm);
     for(const flower of o.flowers)ls5DrawPassage(o,flower,tm);
     ls5DrawWake(o,tm);ls5DrawBoat(o,tm);
   },

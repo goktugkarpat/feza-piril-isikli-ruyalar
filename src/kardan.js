@@ -293,9 +293,11 @@ function kdIzBoya(o, x, r) {   // x'te r yarıçaplı topun bastırdığı kar
 
 // ── durum ──
 function kdSite(o) { return o.x + KD_SITE; }
+// Küçük, tarak izli taze kar öbekleri: üstünden geçen topa bir kez katılırlar.
+const KD_KUMELER = [-259, -109, -18];
 function kdYeniTop(o, n) {
   const k = o.kd, x = o.x + KD_DOGUS[n];
-  k.top = { n, x, y: o.y - KD_R0 + 2, r: KD_R0, a: 0, yol: 0, v: 0, durum: 'dog', t: 0, sq: 0, sx: 0, sy: 0, izX: x, kar: 0, gz: 0, otoBek: 0 };
+  k.top = { n, x, y: o.y - KD_R0 + 2, r: KD_R0, a: 0, yol: 0, v: 0, durum: 'dog', t: 0, sq: 0, sx: 0, sy: 0, izX: x, kar: 0, gz: 0, otoBek: 0, kumeler: 0 };
   kdKarSac(x, o.y, 8, 90, 1.2); kdIsikSac(x, o.y - 12, 5, 50);
 }
 function kdTopSinir(o, b) {   // yuvarlama alanı: [sol, sağ] (top yarıçapı dahil; yığın sağı tutar)
@@ -309,6 +311,16 @@ function kdTopIlerle(o, mv, ek) {   // top mv kadar yuvarlanır; ek: yalnız bü
   b.x = nx; b.a += gercek / b.r;
   if (b.durum === 'yuvarla') {
     const once = b.yol; b.yol += Math.abs(gercek) + (ek || 0) + Math.abs(mv - gercek) * 0.8;
+    if (Math.abs(gercek) > .01) {
+      const sol = Math.min(b.x,b.x-gercek)-b.r, sag = Math.max(b.x,b.x-gercek)+b.r;
+      for(let j=0;j<KD_KUMELER.length;j++){
+        const x=o.x+KD_KUMELER[j],bit=1<<j;
+        if(!(b.kumeler&bit) && x>=sol && x<=sag){
+          b.kumeler |= bit; b.yol += KD_YOL[b.n]*.11;
+          kdKarSac(x,o.y-4,7,75); kdIsikSac(x,o.y-7,3,38); b.sq=.65;
+        }
+      }
+    }
     const u = clamp(b.yol / KD_YOL[b.n], 0, 1);
     b.r = Math.max(b.r, lerp(KD_R0, KD_R[b.n], 1 - (1 - u) * (1 - u) * 0.35 - 0.65 * (1 - u)));
     b.kar += b.yol - once;
@@ -557,6 +569,19 @@ function kdCiz(o, tm) {
   }
   const b = k.top;
   if (b) {
+    if(k.faz==='top' && b.durum==='yuvarla'){
+      g.save();
+      for(let j=0;j<KD_KUMELER.length;j++){
+        if(b.kumeler&(1<<j))continue;
+        const x=o.x+KD_KUMELER[j],y=o.y+1;
+        g.fillStyle='#accfdf';g.beginPath();g.ellipse(x,y,22,3.2,0,0,Math.PI*2);g.fill();
+        g.fillStyle='#ecfaff';g.beginPath();g.moveTo(x-20,y);g.quadraticCurveTo(x-13,y-6,x-6,y-6);
+        g.quadraticCurveTo(x+2,y-17,x+11,y-6);g.quadraticCurveTo(x+17,y-7,x+20,y);g.fill();
+        g.strokeStyle='#c6dfec';g.lineWidth=1.6;g.beginPath();g.moveTo(x+3,y-9);g.lineTo(x+7,y-5);g.stroke();
+        kdGlow(g,'#ccefff',x+2,y-12,13,.25+.15*Math.sin(tm*2+j));
+      }
+      g.restore();
+    }
     let sc = 1; if (b.durum === 'dog') sc = smooth(clamp(b.t / 0.5, 0, 1)) * (1 + Math.sin(clamp(b.t / 0.5, 0, 1) * Math.PI) * 0.25);
     const r = b.r * sc;
     const parla = b.durum === 'tam' ? 1 - b.t / KD_TAM : b.durum === 'git' ? 0.35 + 0.15 * Math.sin(tm * 6) : (k.aktif && k.faz === 'top' ? clamp((k.idle - 1) / KD_IPUCU, 0, 1) * (0.28 + 0.14 * Math.sin(tm * 3)) : 0);

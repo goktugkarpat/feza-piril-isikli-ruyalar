@@ -682,7 +682,7 @@
     o.k = {
       durum: 'bekle', u: 0, bitisSag: false,
       kx: 0, ky: 0, kvx: 0, kvy: 0, cx: 0, cy: 0, aci: 0, aw: 0, aciCiz: 0, olc: .62, alfa: 1,
-      yonY: 1, hiz: 0, boy: 150, takla: 0, taklaSira: 0, taklaSay: 0, sonDokunus: -99,
+      yonY: 1, hiz: 0, boy: 150, takla: 0, taklaSira: 0, taklaSay: 0, sonDokunus: -99, kusYasi: 9,
       ipCx: 0, ipCy: 0, ipVx: 0, ipVy: 0, ipEx: 0, ipEy: 0, ipEvx: 0, ipEvy: 0, ipSerbest: false, ipGor: 0,
       kuyruk: zincir(15, 10), solK: zincir(9, 10), sagK: zincir(9, 10), sevgi: 0, verParca: 0, kurdeleParca: 0
     };
@@ -691,6 +691,7 @@
     if (!(dt > 0)) return; dt = Math.min(dt, 1 / 30);
     ortakGuncelle(dt); kameraIzle(o);
     const k = o.k, t = now;
+    k.kusYasi=Math.min(9,k.kusYasi+dt);
     k.u += dt;
     // Feza'nın yürüyüş hızı (yumuşatılmış) ve yönü: uçurtma rüzgârda arkasında kalır
     const v = Math.abs(P.vx || 0) / ((typeof OM !== 'undefined' && OM.KOS) || 250);
@@ -828,7 +829,7 @@
     k.takla = .0001; k.taklaSay++;
     k.ipVy -= 160; k.ipVx += k.yonY * 120;   // ip de taklayla birlikte dalgalanır
     burst(k.cx, k.cy, 14, RENK, 150, 1, 6);
-    if (!oto) { anneSevindi(k.cx);   // dokunuşla takla: daha büyük kutlama — gökkuşağı renkli yıldız halkası ve iki ışık dalgası
+    if (!oto) { anneSevindi(k.cx);k.kusYasi=0;   // Feza'nın taklasına iki kırlangıç cevap verir.
       burst(k.cx, k.cy, 22, GOK7, 240, 1.2, 7);
       halkaAt(k.cx, k.cy, '#ffffff', 170, .8); halkaAt(k.cx, k.cy, RENK[k.taklaSay % RENK.length], 110, 1);
     }
@@ -854,6 +855,19 @@
   function ucurtmaCiz(o, tm) {
     const k = o.k;
     if (k.durum === 'bekle' || k.durum === 'bitti') return;
+    if(k.kusYasi<3.7){
+      g.save();
+      for(let j=0;j<2;j++){
+        const u=sinir((k.kusYasi-j*.23)/3.35,0,1);if(u<=0||u>=1)continue;
+        const x=k.kx+(u-.5)*386,y=k.ky-65-Math.sin(u*TAM)*34-j*28;
+        const wing=8+Math.sin(tm*15+j)*7;
+        g.save();g.globalAlpha=Math.min(1,u*6,(1-u)*6);g.translate(x,y);g.rotate(-.19*Math.cos(u*TAM));g.scale(1-j*.2,1-j*.2);
+        g.fillStyle='#29465a';g.beginPath();g.moveTo(-18,-7);g.lineTo(-7,-2);g.quadraticCurveTo(-1,-wing,7,-wing-6);g.lineTo(4,-4);
+        g.quadraticCurveTo(9,-9,13,-5);g.lineTo(18,-4);g.lineTo(12,-2);g.quadraticCurveTo(4,5,-7,2);g.lineTo(-19,7);g.lineTo(-12,0);g.closePath();g.fill();
+        g.fillStyle='#e1bf98';g.beginPath();g.ellipse(5,0,4.5,1.5,-.15,0,TAM);g.fill();g.restore();
+      }
+      g.restore();
+    }
     g.globalAlpha = k.alfa;
     if (k.ipGor > .01) {
       // ip: çizim anındaki elden (fezaUpdate güncelledi) yaylı sarkma noktasından uçurtmaya; ince koyu gölge + krem çizgi

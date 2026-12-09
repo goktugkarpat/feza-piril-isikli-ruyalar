@@ -634,7 +634,7 @@ function fzHead(x, R, tm) {
 
 // ── tüm vücut (yerel koordinat) ──
 function fzDraw(x, tm) {
-  const R = fzQ.a_R, hip = fzQ.a_hipY, hx = R.hx;
+  const R = BOLUM_NO===16 && fzQ===P && window.MutfakAile16 ? MutfakAile16.elPoz(fzQ.a_R,tm) : fzQ.a_R, hip = fzQ.a_hipY, hx = R.hx;
   const legF = fzJ(hx + 0.8, hip, FZ_TH, R.lt1, FZ_SH, R.lt2), legB = fzJ(hx - 1.2, hip, FZ_TH, R.bt1, FZ_SH, R.bt2);
   const by = -0.28 * R.breath - R.shr;
   if (fzKos === 'cadi' || fzKos === 'yarasa') fz8PelerinYan(x, R, hip, by);   // Bölüm 8: pelerin her şeyin arkasında (yarasada taraklı)
@@ -651,6 +651,7 @@ function fzDraw(x, tm) {
   if (p11) fz11KanatYan(x, R, hip, by, true);                 // Bölüm 11: yakın kanat (dış yüz), kol açılınca
   x.save(); x.translate(hx, hip); x.rotate(R.lean);
   fzTorso(x, R, tm);
+  if (BOLUM_NO===16 && (fzQ===P || fzQ.a_mutfak16) && window.MutfakAile16) MutfakAile16.onluk(x,false,R,tm);
   x.restore();
   if (tuck) fzLeg(x, legF, false, R);
   x.save(); x.translate(hx, hip); x.rotate(R.lean);
@@ -726,7 +727,7 @@ function fzYastikArka(x, tm, R) {
 }
 function fzIkArms(x, by, R) { for (let i = 0; i < 2; i++) { const k = fzQ.ik[i]; fzArmIK(x, (i ? 5.5 : -5.5), -11.0 + by, k[0], k[1], !!fzQ.ikUst, k[2] || 0, R.arm); } }
 function fzDrawFront(x, tm) {
-  const R = fzQ.a_R, hip = fzQ.a_hipY, by = -0.28 * R.breath - R.shr;
+  const R = BOLUM_NO===16 && fzQ===P && window.MutfakAile16 ? MutfakAile16.elPoz(fzQ.a_R,tm) : fzQ.a_R, hip = fzQ.a_hipY, by = -0.28 * R.breath - R.shr;
   if (fzKos) fz8OnArka(x, R, hip, by);   // Bölüm 8: pelerin / kanatlar her şeyin arkasında
   const k8 = fzKos ? fz8BacakRenk(false) : null;
   // bacaklar (önden: uzunluk dikey izdüşüm)
@@ -773,6 +774,7 @@ function fzDrawFront(x, tm) {
   x.restore();
   }
   // ara sahne: kucaktaki oyuncak gövdenin önüne, kolların arkasına çizilir
+  if (BOLUM_NO===16 && (fzQ===P || fzQ.a_mutfak16) && window.MutfakAile16) MutfakAile16.onluk(x,true,R,tm);
   if (fzQ.ara) fzQ.ara();
   // kollar iki yanda (ara sahnede hedef noktalı kollar: ovuşturma, sarılma, kollar havada)
   if (fzQ.ik) { if (!fzQ.ikUst) fzIkArms(x, by, R); }
@@ -920,7 +922,9 @@ function drawFeza(tm) {
   }
   fzQ = P;
   // çizim yeri: (varsa) ara değerli fizik konumu + animasyon kayması (Pırıl taşırken havada)
-  const bx = (P.rx ?? P.x) + (kay ? 0 : p9 ? FZ9.ox : p12 ? FZ12.ox : P.a_ox), by = (P.ry ?? P.y) + (kay || p9 ? 0 : p12 ? FZ12.oy : P.a_oy + P.a_lf);
+  const bx = (P.rx ?? P.x) + (kay ? 0 : p9 ? FZ9.ox : p12 ? FZ12.ox : P.a_ox);
+  const mutfakBasamak = BOLUM_NO===16 && window.MutfakAile16 ? MutfakAile16.ayakYuksekligi(bx) : 0;
+  const by = (P.ry ?? P.y) + (kay || p9 ? 0 : p12 ? FZ12.oy : P.a_oy + P.a_lf) - mutfakBasamak;
   if (window.fzDbgHook) window.fzDbgHook(fzC, (bx - cam.x - SZ / 2) * S, (by - cam.y - OY) * S);   // yalnız test (renk ölçümü)
   // ışıklandırma: renk tonu değil, değer. Saç kestane, ten sıcak kalsın; sahnenin rengi yalnız ince kenar ışıklarında.
   // 1) ayaklara doğru koyulaşan, nötre yakın gölge (gece mavisi saçı/teni mora çevirmesin)
@@ -2164,6 +2168,7 @@ function fezaCizPoz(ctx, x, y, olcek, poz, tm, ara, opt) {
   tm = tm || 0; let gT = null;
   const Q = fzCS, R = Object.assign(Q.a_R, FZ_REST);
   Q.ik = null; Q.ikUst = false; Q.ara = null; Q.a_hx = Q.a_hy = 0; Q.vy = 0; Q.a_tilt = 0; Q.a_shine = 0; Q.a_pil = 0; Q.a_isik = 0; Q.a_dim = null;
+  Q.a_mutfak16 = BOLUM_NO===16 && !!opt?.mutfakOnluk;
   Q.a_noFar = false; Q.a_cl = 0; Q.a_kenar = false; Q.a_suPoz = false;
   if (BOLUM_NO === 12) { Q.a_ayak12 = null; Q.a_kask12 = 0; }   // Bölüm 12 poz alanları (fz12Poz doldurur)
   Q.a_lidM = ((tm + 1.5) % 3.9) < 0.12 ? 0 : 1;

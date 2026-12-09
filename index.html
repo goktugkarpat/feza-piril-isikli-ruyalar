@@ -15,7 +15,7 @@
 <style>
   html, body { margin: 0; height: 100%; background: #050a18; overflow: hidden; touch-action: none;
     -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
-  canvas { display: block; width: 100vw; height: 100vh; }
+  canvas { display: block; width: 100vw; height: 100vh; height: 100dvh; touch-action: none; }
   #bolum-geri { position: fixed; z-index: 5; top: calc(16px + env(safe-area-inset-top, 0px)); right: calc(16px + env(safe-area-inset-right, 0px));
     width: 78px; height: 78px; padding: 0; display: grid; place-items: center; border: 1px solid #e5d6ff80; border-radius: 50%;
     background: radial-gradient(circle at 38% 28%, #675c92ed, #252044ed 78%); color: #fff3da; cursor: pointer; touch-action: none;
@@ -64,7 +64,7 @@
 <script>
   // Bölüm seçimi: ?bolum=N > başlıktan seçim bayrağı (sessionStorage) > 1. Yalnız biri yüklenir (aynı adları tanımlarlar).
   var BOLUM_NO = 1;
-  var BOLUM_SECENEKLERI = [1,2,3,4,5,6,7,8,9,11,12,13,14,15];
+  var BOLUM_SECENEKLERI = [1,2,3,4,5,6,7,8,9,11,12,13,14,15,16];
   var V5 = { bahce: 0, mini: false, sal: false, final: false };
   var V6 = { fener: 0, fenerTop: 12, midilli: 0, mini: false, kopru: false, final: false };   // Bölüm 6 (Şenlik Kalesi) genel durumu
   var V7 = { fener: 0, fenerTop: 10, yavru: 0, kardan: false, kizak: false, final: false };   // Bölüm 7 (Kuzey Işıkları) genel durumu
@@ -80,7 +80,7 @@
     var bs = bq ? +bq[1] : +(sessionStorage.getItem('fezaIsikSec') || 1);   // başlık sayfası her zaman Bölüm 1; Bölüm 2-11 seçim ekranından (oturum bayrağı + yenileme)
     BOLUM_NO = (Number.isInteger(bs) && BOLUM_SECENEKLERI.indexOf(bs) >= 0) ? bs : 1;
   } catch (e) {}
-  document.write('<script src="src/' + (BOLUM_NO === 15 ? 'bolum15' : BOLUM_NO === 14 ? 'bolum14' : BOLUM_NO === 13 ? 'bolum13' : BOLUM_NO === 12 ? 'bolum12' : BOLUM_NO === 11 ? 'bolum11' : BOLUM_NO === 9 ? 'bolum9' : BOLUM_NO === 8 ? 'bolum8' : BOLUM_NO === 7 ? 'bolum7' : BOLUM_NO === 6 ? 'bolum6' : BOLUM_NO === 5 ? 'bolum5' : BOLUM_NO === 4 ? 'bolum4' : BOLUM_NO === 3 ? 'bolum3' : BOLUM_NO === 2 ? 'bolum2' : 'bolum') + '.js"><\/script>');
+  document.write('<script src="src/' + (BOLUM_NO === 16 ? 'bolum16' : BOLUM_NO === 15 ? 'bolum15' : BOLUM_NO === 14 ? 'bolum14' : BOLUM_NO === 13 ? 'bolum13' : BOLUM_NO === 12 ? 'bolum12' : BOLUM_NO === 11 ? 'bolum11' : BOLUM_NO === 9 ? 'bolum9' : BOLUM_NO === 8 ? 'bolum8' : BOLUM_NO === 7 ? 'bolum7' : BOLUM_NO === 6 ? 'bolum6' : BOLUM_NO === 5 ? 'bolum5' : BOLUM_NO === 4 ? 'bolum4' : BOLUM_NO === 3 ? 'bolum3' : BOLUM_NO === 2 ? 'bolum2' : 'bolum') + '.js"><\/script>');
 </script>
 <script src="src/dunya.js"></script>
 <script src="src/feza.js"></script>
@@ -92,6 +92,7 @@
 <script src="src/sahne13.js"></script>
 <script src="src/sahne14.js"></script>
 <script src="src/sahne15.js"></script>
+<script src="src/mutfak-sahne16.js"></script>
 <script src="src/arayuz.js"></script>
 <script src="src/sarki.js"></script>
 <script src="src/dunya2.js"></script>
@@ -122,6 +123,7 @@
   if (BOLUM_NO === 9) ['dunya9', 'yavru', 'meyve', 'kanat', 'kolye', 'buyukanne', 'yuva'].forEach(function(n) {   // Pırıl'ın Ejderha Vadisi
     document.write('<script src="src/' + n + '.js"><\/script>');
   });
+  if (BOLUM_NO === 16) ['babaanne15', 'bilbo15', 'mutfak-oyun16', 'mutfak-aile16', 'muzik16'].forEach(function(n) { document.write('<script src="src/' + n + '.js"><\/script>'); });
   if (BOLUM_NO === 15) ['dunya15', 'babaanne15', 'bilbo15', 'kopru15', 'kuzu15', 'bilbooyun15', 'yelek15', 'cicek15', 'kaydirak15', 'balon15', 'final15', 'muzik15', 'yerlesim15', 'tepki15'].forEach(function(n) { document.write('<script src="src/' + n + '.js"><\/script>'); });   // Babaannemin Yün Ülkesi (dünya, eşlikçiler, 8 durak modülü, müzik)
   if (BOLUM_NO === 14) ['cosmos14', 'dunya14', 'anne12', 'aile14', 'ogret14', 'uzay14'].forEach(function(n) { document.write('<script src="src/' + n + '.js"><\/script>'); });
   if (BOLUM_NO === 13) ['dunya13', 'gokbahce13', 'anne12', 'fezapoz12', 'fezapoz13', 'anne13', 'zengin13', 'ipek13'].forEach(function(n) { document.write('<script src="src/' + n + '.js"><\/script>'); });
@@ -152,6 +154,12 @@
 <script src="sesler_isil.js"></script>
 <script src="src/ses.js"></script>
 <script src="src/ses13.js"></script>
+<script>
+  if (BOLUM_NO <= 11) {
+    var atolyeler = BOLUM_NO <= 5 ? 'ilk-ruya-cilasi' : 'orta-ruya-cilasi';
+    document.write('<script src="src/' + atolyeler + '.js"><\/script>');
+  }
+</script>
 <script src="src/oyun.js"></script>
 <script>
   // iPad'de internetsiz çalışma (file:// ile açılınca atlanır)
