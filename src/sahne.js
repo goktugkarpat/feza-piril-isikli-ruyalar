@@ -132,6 +132,7 @@ function shEkranY(y) { return sh.ty + (shPY(y) - sh.fy) * sh.zoom + (sh.yDy || 0
 // Kayma ekran oranına göre hesaplanır (başlığın topuzu oda y≈40,5; rafın alt kenarı + %2,5 H boşluk), en çok 14 oda birimi.
 function shSecimDy() {
   if (typeof shKavYer !== 'function') return 0;
+  if (typeof SH_IZGARA !== 'undefined' && SH_IZGARA && sh.sec && sh.sec.opts && sh.sec.opts.length) return shKavIzgara(shKavYer(), sh.sec.opts.length).dy;   // raflar tek ekranda
   const K = shKavYer(), alt = K.yp + K.pt + H * 0.025, sx = sh.k0 * sh.zoom, ust = sh.ty + (shPY(40.5) - sh.fy) * sh.zoom;
   return clamp((alt - ust) / sx, 0, 14);
 }
@@ -1722,6 +1723,7 @@ function shGirisAcilis(tm, t, P) {
 function shFk(k) {
   try {
     const b = sh.fBolum || (typeof BOLUM_NO !== 'undefined' ? BOLUM_NO : 1);
+    if (b === 15 && /^a_final[123]$/.test(k)) { const k15 = 'a_yn_final' + k.slice(-1); if (k === 'a_final1' || (typeof SES !== 'undefined' && SES.LINES && SES.LINES[k15]) || (window.VOICE_DUR && VOICE_DUR[k15])) return k15; return k; }   // Bölüm 15: yün rüyasının anlatımı (yoksa genel sabah cümleleri; Işık Ağacı cümlesi söylenmez)
     if (b === 14 && /^a_final[123]$/.test(k)) return k === 'a_final1' && !(typeof V14 !== 'undefined' && V14.reunited) ? 'a_uz_final1_dost' : 'a_uz_final' + k.slice(-1);
     if (b >= 2 && typeof SES !== 'undefined' && SES.LINES) { const k2 = (b === 13 ? 'a_ip_' : b === 12 ? 'a_q_' : b === 11 ? 'a_s_' : b === 9 ? 'a_e_' : b === 8 ? sh8Harf('a_') : b === 7 ? sh7Harf('a_') : b === 6 ? 'a_f_' : b === 5 ? 'a_v_' : b === 4 ? 'a_i_' : b === 3 ? 'a_b_' : 'a_y_') + k.slice(2); if (SES.LINES[k2] || (window.VOICE_DUR && VOICE_DUR[k2])) return k2; }
   } catch (e) {}
@@ -1806,6 +1808,7 @@ function shSabahCiz(tm, t, P, sonKirp) {
   const fb = sh.fBolum || 1, b2 = fb === 2, b3 = fb === 3;
   if (fb === 4) shDenizSabah(tm);
   if (fb === 4) shSabahPencere(tm, true);
+  else if (fb === 15) { if (typeof sh15Sabah === 'function') sh15Sabah(tm, P ? shEase(shSeg(t, P.oda - 1.2, P.oda + 1.4)) : 1); }
   else if (fb === 14) { if (typeof sh14Sabah === 'function') sh14Sabah(tm,P?shEase(shSeg(t,P.oda-1.2,P.oda+1.4)):1); }
   else if (fb === 13) { if (typeof sh13Sabah === 'function') sh13Sabah(tm, P ? shEase(shSeg(t, P.oda - 1.2, P.oda + 1.4)) : 1); }
   else if (fb === 12) { if (typeof sh12Sabah === 'function') sh12Sabah(tm, P ? shEase(shSeg(t, P.oda - 1.2, P.oda + 1.4)) : 1); }
@@ -1822,6 +1825,7 @@ function shSabahCiz(tm, t, P, sonKirp) {
   shLamba(p, 0, tm, false, 0);
   if (fb === 7) { sh7Oda(p, tm, 1, 0); sh7Hediye(tm, 1, P ? shSeg(t, P.oda + 1.0, P.oda + 1.9) : 1); }   // kâğıt kar taneleri gün ışığında; komodinde kar küresi ve buz kristali
   if (fb === 8) { sh8Oda(p, tm, 1, 0, 0); sh8Hediye(tm, 1, P ? shSeg(t, P.oda + 1.0, P.oda + 1.6) : 1); }
+  if (fb === 15 && typeof sh15Hediye === 'function') sh15Hediye(tm, 1, P ? shSeg(t, P.oda + 1.0, P.oda + 1.9) : 1);   // komodinde yumak + şişler, askıda yelek (sahne15.js)
   if (fb === 14 && typeof sh14Hediye === 'function') sh14Hediye(tm,1,P?shSeg(t,P.oda+1,P.oda+1.9):1);
   if (fb === 13 && typeof sh13Hediye === 'function') sh13Hediye(tm, 1, P ? shSeg(t, P.oda + 1.0, P.oda + 1.9) : 1);
   if (fb === 12 && typeof sh12Hediye === 'function') sh12Hediye(tm, 1, P ? shSeg(t, P.oda + 1.0, P.oda + 1.9) : 1);   // komodinde rüyadan kalan kampüs hatırası (sahne12.js)
@@ -1838,6 +1842,7 @@ function shSabahCiz(tm, t, P, sonKirp) {
   const sar = (!P || t >= P.yak - 0.2) && shPozVar('sarilma');
   shFeza(SH_FEZA.x, SH_FEZA.y, 1.18, uT <= 0 ? 'uyku' : sar ? 'sarilma' : 'uyanis', uT <= 0 ? tm : sar ? (P ? t - (P.yak - 0.2) : 9) : uT, kirp ? 'goz_kirp' : (P && t < P.oda + 2.2 && shPirilPozVar('sabah') ? 'sabah' : 'pelus'), P && t < P.oda + 2.2 ? shEase(shSeg(t, P.oda - 0.6, P.oda + 2.2)) : undefined, tm);   // Pırıl: canlıdan peluşa ~2,8 sn
   shBattaniye(p, 0, tm, uT <= 0 ? Math.sin(tm * 1.5) * 0.5 + 0.5 : 0, otur);
+  if (fb === 15 && typeof sh15Battaniye === 'function') sh15Battaniye(tm, uT <= 0 ? Math.sin(tm * 1.5) * 0.5 + 0.5 : 0, otur);   // Babaanne'nin iri kareli battaniyesi (sahne15.js)
   if (P && t >= P.kirp) {   // göz kırpınca masalsı, sıcak altın yıldız ve kalp ışıltısı
     const u = shSeg(t, P.kirp + 0.05, P.kirp + 1.6);
     g.setTransform(1, 0, 0, 1, 0, 0); g.globalCompositeOperation = 'lighter';
@@ -2407,6 +2412,7 @@ function shIkonCiz(x, ad, d) {   // DURAĞAN iç resim, d×d kare; çağıran da
   if (ad === 'kar') { sh7Fon(x, d, d); return; }
   if (ad === 'cadi') { sh8Fon(x, d, d); return; }
 
+  if (ad === 'yun') { if (typeof sh15Fon === 'function') sh15Fon(x, d, d); return; }
   if (ad === 'uzay') { if (typeof sh14Fon === 'function') sh14Fon(x,d,d); return; }
   if (ad === 'ipek') { if (typeof sh13Fon === 'function') sh13Fon(x,d,d); return; }
   if (ad === 'kampus') { if(typeof sh12Fon==='function') sh12Fon(x,d,d); return; }
@@ -2515,6 +2521,7 @@ function shIkonCanli(ad, ox, oy, q, tm, a, i0, hov) {
   if (ad === 'kar') { sh7Canli(ox, oy, q, q, tm, a, hov); return; }
   if (ad === 'cadi') { sh8Canli(ox, oy, q, q, tm, a, hov); return; }
 
+  if (ad === 'yun') { if (typeof sh15Canli === 'function') sh15Canli(ox, oy, q, q, tm, a, hov); return; }
   if (ad === 'uzay') { if (typeof sh14Canli === 'function') sh14Canli(ox,oy,q,q,tm,a,hov); return; }
   if (ad === 'ipek') { if (typeof sh13Canli === 'function') sh13Canli(ox,oy,q,q,tm,a,hov); return; }
   if (ad === 'kampus') { if(typeof sh12Canli==='function') sh12Canli(ox,oy,q,q,tm,a,hov); return; }
@@ -2718,6 +2725,48 @@ const SH_KAV_EN = 0.9;      // kavanozun eni / boyu (mantar dahil)
 const SH_KAV_ESIK = 12;     // bu kadar (CSS px) kayan dokunuş sürüklemedir: kavanoz açmaz
 // raf ve kavanoz ölçüleri (ekran pikseli). Raf tahtasının alt kenarı ≈0,476 H: yatakta Feza'nın ve Pırıl'ın yüzleri (≈0,485 H ve
 // altı) hiç örtülmez. Ortadaki kavanoz başlığın altındaki bandı doldurur; yatayda ≈3–4, dikeyde ≈2–3 kavanoz görünür.
+// Ebeveyn isteği (9 Aralık 2026): Feza tek tek kaydırıp sondakileri arayacak sabırda değil → bütün kavanozlar tek ekranda,
+// üst üste raflarda (yatayda 2 × 7, dikeyde 3 × 5). Eski kayan raf `?kaydir` ile hâlâ açılır.
+const SH_IZGARA = !(typeof location !== 'undefined' && /[?&]kaydir(&|=|$)/.test(location.search));
+function shKavIzgara(K, n) {
+  const c = sh.kavIz; if (c && c.W === W && c.H === H && c.n === n && c.asagi === K.asagi) return c;
+  const yatay = K.yatay, sat = yatay ? (n <= 8 ? 1 : n <= 16 ? 2 : 3) : (n <= 5 ? 1 : n <= 10 ? 2 : n <= 15 ? 3 : 4);
+  const per = Math.max(1, Math.ceil(n / sat)), ptr = K.pt * 0.78, tsr = ptr * 0.34;
+  const tablo = yatay ? [[0.448], [0.37, 0.585], [0.33, 0.5, 0.67]] : [[0.40], [0.33, 0.52], [0.29, 0.44, 0.59], [0.27, 0.40, 0.53, 0.66]];
+  let ys = tablo[sat - 1].map(f => H * f + K.asagi * 0.3);
+  // en alttaki raf yataktaki Feza'nın başına binmesin (ebeveyn isteği): önce yatak grubu aşağı iner (en çok 14 oda birimi),
+  // yetmezse raflar başlık ile Feza'nın başı arasına sıkışır
+  const k = sh.k0 * sh.zoom; let basY = NaN;
+  try { basY = shEkranY(shKucak.py - 6) - (sh.yDy || 0) * k; } catch (e) {}
+  const hazir = isFinite(basY) && k > 0; if (!hazir) basY = H * 0.62;
+  const pay = H * 0.03, yUst = K.tb - H * 0.015, altDef = ys[sat - 1] + ptr * 1.05;
+  const kayPx = hazir ? clamp(altDef + pay - basY, 0, 14 * k) : 0, bas = basY + kayPx;
+  if (altDef > bas - pay) { const rowH = Math.max(H * 0.1, (bas - pay - yUst) / sat); ys = []; for (let r = 0; r < sat; r++) ys.push(yUst + rowH * (r + 1) - ptr * 1.05); }
+  const gap = sat > 1 ? ys[1] - ys[0] : H * 0.3, sp = Math.min(W * 0.95 / per, W * (yatay ? 0.2 : 0.3));
+  const hs = Math.max(H * 0.07, Math.min(gap * 0.78, (gap - ptr * 1.05 - tsr * 0.45 - H * 0.008) / 1.03, sp * 0.88 / SH_KAV_EN, K.hc));
+  const IZ = { W, H, n, asagi: K.asagi, sat, per, ys, sp, hs, bas, dy: k > 0 ? kayPx / k : 0 };
+  if (hazir) sh.kavIz = IZ;
+  return IZ;
+}
+// her raf ayrı çizilir; kavanozlar rafta ortalanır, soldan sağa sırayla belirir (kayma yok)
+function shKavIzgaraYerles(IZ, K, S2, t, tm, ra, u) {
+  const n = S2.opts.length;
+  if (!S2.el) { S2.kay = S2.hedef; S2.v = 0; }
+  for (let r = 0; r < IZ.sat; r++) {
+    const i0 = r * IZ.per, m = Math.min(IZ.per, n - i0); if (m <= 0) break;
+    const Kr = Object.assign({}, K, { yp: IZ.ys[r], sp: IZ.sp, hs: IZ.hs, pt: K.pt * 0.78, ts: K.pt * 0.78 * 0.34 });
+    shKavRaf(Kr, { opts: { length: m }, kay: (m - 1) / 2 }, tm, ra);
+    for (let j = 0; j < m; j++) {
+      const i = i0 + j, b = S2.pos[i] || (S2.pos[i] = { x: 0, y: 0, h: 0, gor: false, hazir: 0, ad: 0 });
+      const em = shSeg(t, 0.35 + i * 0.07, 1.05 + i * 0.07), odak = S2.tus && i === Math.round(S2.hedef) ? 1 : 0.55;
+      b.K = Kr; b.x = W / 2 + (j - (m - 1) / 2) * IZ.sp; b.y = Kr.yp - Kr.ts * 0.45; b.ad = 1 - odak; b.hazir = em;
+      b.h = IZ.hs * (0.15 + 0.85 * shEaseBack(em)) * (1 + 0.018 * Math.sin(tm * 1.6 + i) * odak);
+      b.egim = Math.sin(tm * 1.1 + i * 1.9) * 0.008;
+      if (S2.secili && S2.si === i) { const sq = Math.sin(shSeg(u, 0, 0.16) * Math.PI) * 0.07; b.h *= (1 - sq) * (1 + 0.32 * shEase(shSeg(u, 0.18, 0.4))); b.egim = 0; }
+      b.gor = em > 0;
+    }
+  }
+}
 function shKavYer() {
   const K = sh.kavYer, asagi = shSecGuvenli.asagi;
   if (K && K.W === W && K.H === H && K.asagi === asagi) return K;
@@ -2825,6 +2874,7 @@ function shKavIkon(x, ad, cx, cy, r, col) {
   else if (ad === 'senlik') { x.fillStyle = '#d6c2ec'; x.fillRect(-0.36 * r, -0.3 * r, 0.72 * r, 1.05 * r); x.fillStyle = '#f08fbd'; x.beginPath(); x.moveTo(-0.5 * r, -0.28 * r); x.lineTo(0, -0.95 * r); x.lineTo(0.5 * r, -0.28 * r); x.closePath(); x.fill(); x.strokeStyle = '#8a6a9a'; x.lineWidth = r * 0.06; x.beginPath(); x.moveTo(0, -0.95 * r); x.lineTo(0, -1.25 * r); x.stroke(); x.fillStyle = '#ffd36b'; x.beginPath(); x.moveTo(0, -1.25 * r); x.lineTo(0.38 * r, -1.13 * r); x.lineTo(0, -1.02 * r); x.fill(); x.fillStyle = '#ffd98a'; x.beginPath(); x.moveTo(-0.13 * r, 0.75 * r); x.lineTo(-0.13 * r, 0.32 * r); x.arc(0, 0.32 * r, 0.13 * r, Math.PI, 0); x.lineTo(0.13 * r, 0.75 * r); x.fill(); }
   else if (ad === 'kar') { x.strokeStyle = '#7ab8f0'; x.lineWidth = r * 0.13; for (let k = 0; k < 3; k++) { x.save(); x.rotate(k * Math.PI / 3); x.beginPath(); x.moveTo(0, -0.85 * r); x.lineTo(0, 0.85 * r); for (const sd of [-1, 1]) { x.moveTo(0, sd * 0.5 * r); x.lineTo(0.24 * r, sd * 0.72 * r); x.moveTo(0, sd * 0.5 * r); x.lineTo(-0.24 * r, sd * 0.72 * r); } x.stroke(); x.restore(); } daire(0, 0, 0.14, '#cfe6ff'); }
   else if (ad === 'cadi') { x.fillStyle = '#c4581f'; for (const [px, rr] of [[-0.38, 0.5], [0.38, 0.5], [0, 0.58]]) { x.beginPath(); x.ellipse(px * r, 0.15 * r, rr * r, 0.62 * r, 0, 0, 6.283); x.fill(); } x.fillStyle = '#ff9a3c'; for (const [px, rr] of [[-0.38, 0.42], [0.38, 0.42], [0, 0.5]]) { x.beginPath(); x.ellipse(px * r, 0.15 * r, rr * r, 0.55 * r, 0, 0, 6.283); x.fill(); } x.strokeStyle = '#4f7a34'; x.lineWidth = r * 0.16; x.beginPath(); x.moveTo(0, -0.38 * r); x.quadraticCurveTo(0.04 * r, -0.62 * r, 0.24 * r, -0.7 * r); x.stroke(); x.fillStyle = '#7a3414'; x.beginPath(); x.arc(-0.24 * r, 0.02 * r, 0.1 * r, 0, 6.283); x.arc(0.24 * r, 0.02 * r, 0.1 * r, 0, 6.283); x.fill(); x.beginPath(); x.moveTo(-0.3 * r, 0.3 * r); x.quadraticCurveTo(0, 0.58 * r, 0.3 * r, 0.3 * r); x.quadraticCurveTo(0, 0.42 * r, -0.3 * r, 0.3 * r); x.fill(); }
+  else if (ad === 'yun' && typeof sh15Ikon === 'function') sh15Ikon(x, r);
   else if (ad === 'uzay' && typeof sh14Ikon === 'function') sh14Ikon(x,r);
   else if (ad === 'ipek' && typeof sh13Ikon === 'function') sh13Ikon(x,r);
   else if (ad === 'kampus' && typeof sh12Ikon === 'function') sh12Ikon(x,r);
@@ -2989,7 +3039,11 @@ function shSecimIptal() {
 function shSecimTus(e) {   // klavye yedeği: oklar rafı kaydırır, Enter / Boşluk ortadakini açar
   const S2 = sh.sec; if (sh.mod !== 'secim' || !S2 || S2.secili || S2.acil >= 0 || sh.t < 0.6) return;
   const n = S2.opts.length; if (!n) return;
-  if (e.code === 'ArrowRight' || e.code === 'KeyD') S2.hedef = clamp(Math.round(S2.hedef) + 1, 0, n - 1);
+  S2.tus = true;
+  const per = SH_IZGARA && sh.kavIz ? sh.kavIz.per : 0;
+  if (per && (e.code === 'ArrowDown' || e.code === 'KeyS')) S2.hedef = clamp(Math.round(S2.hedef) + per, 0, n - 1);
+  else if (per && (e.code === 'ArrowUp' || e.code === 'KeyW')) S2.hedef = clamp(Math.round(S2.hedef) - per, 0, n - 1);
+  else if (e.code === 'ArrowRight' || e.code === 'KeyD') S2.hedef = clamp(Math.round(S2.hedef) + 1, 0, n - 1);
   else if (e.code === 'ArrowLeft' || e.code === 'KeyA') S2.hedef = clamp(Math.round(S2.hedef) - 1, 0, n - 1);
   else if ((e.code === 'Enter' || e.code === 'NumpadEnter' || e.code === 'Space') && !e.repeat) shKavSec(clamp(Math.round(S2.hedef), 0, n - 1));
 }
@@ -3207,7 +3261,7 @@ function shSecimCiz(tm, dt) {
   const S2 = sh.sec; if (!S2) return;
   sh.t += dt; const t = sh.t, n = S2.opts.length, K = shKavYer();
   // dokunulan kavanoz ortaya geldi (ya da kayış uzadı): mantar fırlar
-  if (S2.acil >= 0 && !S2.secili && (Math.abs(S2.kay - S2.acil) < 0.06 || t - S2.acT > 0.9)) shKavAc(S2.acil);
+  if (S2.acil >= 0 && !S2.secili && (SH_IZGARA ? t - S2.acT > 0.12 : (Math.abs(S2.kay - S2.acil) < 0.06 || t - S2.acT > 0.9))) shKavAc(S2.acil);
   shKavFizik(S2, dt);
   if (S2.teker && t - S2.tekerT > 0.35) S2.teker = 0;
   const u = S2.secili ? clamp((t - S2.ts) / SH_KAV_SURE, 0, 1) : 0;   // açılış ilerlemesi
@@ -3232,9 +3286,10 @@ function shSecimCiz(tm, dt) {
   if (!n) { if (gir < 1) { g.fillStyle = `rgba(4,5,14,${1 - gir})`; g.fillRect(0, 0, W, H); } return; }
   // raf (kavanozlarla birlikte kayar) ve kavanozların yerleri: ortadaki büyük, uzaklaştıkça küçülür
   const ra = shEase(shSeg(t, 0.15, 1.0)) * yz;
-  shKavRaf(K, S2, tm, ra);
+  const IZ = SH_IZGARA ? shKavIzgara(K, n) : null;
+  if (IZ) shKavIzgaraYerles(IZ, K, S2, t, tm, ra, u); else shKavRaf(K, S2, tm, ra);
   const mx = shMoverX * DPR, my = shMoverY * DPR, ilk = !S2.opts.some(o => o.tamam);
-  for (let i = 0; i < n; i++) {
+  if (!IZ) for (let i = 0; i < n; i++) {
     const dx = i - S2.kay, ad = Math.abs(dx), dk = Math.abs(i - S2.bas);
     const sc = ad < 1 ? lerp(SH_KAV_BUYUK, 1, shEase(ad)) : Math.max(0.84, 1 - (ad - 1) * 0.08);
     const em = shSeg(t, 0.35 + dk * 0.16, 1.05 + dk * 0.16), odak = 1 - clamp(ad, 0, 1);
@@ -3258,7 +3313,7 @@ function shSecimCiz(tm, dt) {
     const b = S2.pos[i]; if (!b.gor) return;
     const o = S2.opts[i], acilan = S2.secili && S2.si === i, al = Math.min(1, b.hazir * 3) * (acilan ? 1 - shSeg(u, 0.5, 0.62) : yz) * lerp(0.82, 1, 1 - clamp(b.ad - 1, 0, 1));
     const hov = !S2.secili && !S2.el && Math.abs(mx - b.x) < b.h * SH_KAV_EN * 0.5 && my > b.y - b.h && my < b.y ? 1 : 0;
-    shKavCiz(K, S2, o, i, b, tm, al, 1 - clamp(b.ad, 0, 1), hov, ilk, u);
+    shKavCiz(b.K || K, S2, o, i, b, tm, al, 1 - clamp(b.ad, 0, 1), hov, ilk, u);
     if (b.hazir > 0 && b.hazir < 1) { g.globalCompositeOperation = 'lighter'; dglow(SH_BALON_RENK[o.ikon] || '#e6d6ff', b.x, b.y - b.h * 0.42, b.h * 0.7, (1 - b.hazir) * 0.8); g.globalCompositeOperation = 'source-over'; }   // belirirken ışık
   };
   for (let i = 0; i < ci; i++) ciz(i);
@@ -3329,8 +3384,8 @@ const SAHNE = {
     opt = opt || {};
     const bolum = opt.bolum || 1, kisa = opt.kisa === true || (bolum >= 2 && opt.kisa !== false);
     shBalonBirak();
-    sh.dan = sh.mod === 'secim' || kisa; sh.kisa = kisa; sh.fon = bolum === 14 ? 'uzay' : bolum === 13 ? 'ipek' : bolum === 12 ? 'kampus' : bolum === 11 ? 'sato' : bolum === 9 ? 'ejderha' : bolum === 8 ? 'cadi' : bolum === 7 ? 'kar' : bolum === 6 ? 'senlik' : bolum === 5 ? 'volkan' : bolum === 4 ? 'deniz' : bolum === 1 ? 'orman' : bolum === 3 ? 'bulut' : 'gol'; sh.secBitti = null;
-    sh.tema = bolum === 14 ? 'uzay' : bolum === 13 ? 'ipek' : bolum === 12 ? 'kampus' : bolum === 11 ? 'sato' : bolum === 9 ? 'ejderha' : bolum === 8 ? 'cadi' : bolum === 7 ? 'kar' : bolum === 6 ? 'senlik' : bolum === 5 ? 'volkan' : bolum === 4 ? 'deniz' : bolum === 3 ? 'bulut' : bolum === 2 ? 'gol' : null; sh.uykuK = bolum === 14 ? 'p_uz_uyku' : bolum === 13 ? 'p_ip_uyku' : bolum === 12 ? 'p_q_uyku' : bolum === 11 ? 'p_s_uyku' : bolum === 9 ? 'p_e_uyku' : bolum === 8 ? sh8Harf('p_') + 'uyku' : bolum === 7 ? sh7Harf('p_') + 'uyku' : bolum === 6 ? 'p_f_uyku' : bolum === 5 ? 'p_v_uyku' : bolum === 4 ? 'p_i_uyku' : bolum === 3 ? 'p_b_uyku' : 'p_y_uyku';
+    sh.dan = sh.mod === 'secim' || kisa; sh.kisa = kisa; sh.fon = bolum === 15 ? 'yun' : bolum === 14 ? 'uzay' : bolum === 13 ? 'ipek' : bolum === 12 ? 'kampus' : bolum === 11 ? 'sato' : bolum === 9 ? 'ejderha' : bolum === 8 ? 'cadi' : bolum === 7 ? 'kar' : bolum === 6 ? 'senlik' : bolum === 5 ? 'volkan' : bolum === 4 ? 'deniz' : bolum === 1 ? 'orman' : bolum === 3 ? 'bulut' : 'gol'; sh.secBitti = null;
+    sh.tema = bolum === 15 ? 'yun' : bolum === 14 ? 'uzay' : bolum === 13 ? 'ipek' : bolum === 12 ? 'kampus' : bolum === 11 ? 'sato' : bolum === 9 ? 'ejderha' : bolum === 8 ? 'cadi' : bolum === 7 ? 'kar' : bolum === 6 ? 'senlik' : bolum === 5 ? 'volkan' : bolum === 4 ? 'deniz' : bolum === 3 ? 'bulut' : bolum === 2 ? 'gol' : null; sh.uykuK = bolum === 15 ? 'p_yn_uyku' : bolum === 14 ? 'p_uz_uyku' : bolum === 13 ? 'p_ip_uyku' : bolum === 12 ? 'p_q_uyku' : bolum === 11 ? 'p_s_uyku' : bolum === 9 ? 'p_e_uyku' : bolum === 8 ? sh8Harf('p_') + 'uyku' : bolum === 7 ? sh7Harf('p_') + 'uyku' : bolum === 6 ? 'p_f_uyku' : bolum === 5 ? 'p_v_uyku' : bolum === 4 ? 'p_i_uyku' : bolum === 3 ? 'p_b_uyku' : 'p_y_uyku';
     shOlc(); sh.mod = 'giris'; sh.t = 0; sh.nefesFaz = 0;  sh.kirpK = 0; sh.kalkis = null; sh.bitti = bitince; sh.atla = -1; sh.sesler = {}; sh.nefesN = -1; sh.zz.length = 0; sh.tam = false;
     sh.anlar = {}; sh.parca.length = 0; sh.camOturdu = 0; sh.izlendi = 0;
     sh.gBolum = bolum; sh.atlanabilir = shDahaOnce(bolum);   // atla düğmesi: bu rüya daha önce oynandıysa (her bölümde)

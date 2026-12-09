@@ -493,9 +493,82 @@ const SES = (() => {
     "p_ip_oyuncak_yuva": "Minik yaprak dostları yuvalarına götür. Yuva sana rengârenk bir yol açsın!",
     "p_ip_oyuncak_yagmur": "Şu yumuşacık bulutu çiçeklerin üstüne götür. Yağmur yağsın, çiçekler açılsın!",
     "p_ip_oyuncak_muzik": "Mantarların şapkalarına dokun. Her biri başka bir sesle şarkına katılsın!",
-    "p_ip_oyuncak_top": "Bulut topunu çiçeklerin üstüne doğru it. Top değince çiçekler uyansın!"
+    "p_ip_oyuncak_top": "Bulut topunu çiçeklerin üstüne doğru it. Top değince çiçekler uyansın!",
+    "p_yn_uyku": "Bu gece Babaannenin yün ülkesine gidiyoruz!",
+    "a_yn_giris1": "Babaanne, Feza'nın yatağının yanında örgü örüyormuş.",
+    "a_yn_giris2": "Derken yumak yere düşmüş, Bilbo kapıp kaçmış!",
+    "p_yn_giris": "Babaannenin yumağı kaçtı! Hadi, Bilbo'nun peşinden!",
+    "p_yn_ip": "Parlak ipi takip et. Bizi yumağa götürür.",
+    "p_yn_bilbo_yol": "Bilbo bize yolu gösteriyor!",
+    "p_yn_tepe_zipla": "Ponponların üstüne zıpla, yukarı uç!",
+    "p_yn_tepe_yardim": "Şu yumuşak ponpona zıpla. Seni zıplatacak!",
+    "p_yn_tepe_sevinc": "Vay, ne yüksek zıpladın!",
+    "p_yn_dugme_atla": "Düğmelerin üstünden atla, dereyi geç!",
+    "p_yn_dugme_yardim": "Kocaman düğmeye zıpla. Sonra öbürüne!",
+    "p_yn_dugme_sevinc": "Dereyi geçtin! Düğmeler ne renkli.",
+    "p_yn_kopru_it": "Yumağı it, köprü örülsün.",
+    "p_yn_kopru_yardim": "Büyük yumağa doğru yürü, onu it!",
+    "p_yn_kopru_sevinc": "Bak bak, köprü örüldü!",
+    "p_yn_kuzu_oksa": "Kuzuyu parmağınla okşa. Yünü çok uzamış!",
+    "p_yn_kuzu_yardim": "Pofuduk kuzuya dokun, onu okşa.",
+    "p_yn_kuzu_yumak": "Renkli bir yumak verdi!",
+    "p_yn_kuzu_sevinc": "Kuzular da peşimize takıldı!",
+    "p_yn_bilbo_coz": "Bilbo ipe dolanmış. Düğümlere dokun.",
+    "p_yn_bilbo_yardim": "Parlayan düğüme dokun, Bilbo kurtulsun.",
+    "p_yn_bilbo_sevinc": "Bilbo kurtuldu! Kuyruğunu nasıl sallıyor.",
+    "p_yn_bilbo_at": "Yumağı at, Bilbo getirsin!",
+    "p_yn_bilbo_at_yardim": "Yumağa dokun ve ileri fırlat.",
+    "p_yn_bilbo_getir": "Bilbo getirdi! Bir daha at!",
+    "p_yn_yelek_sec": "Yeleğin hangi renk olsun? Bir yumağa dokun.",
+    "p_yn_yelek_yardim": "Beğendiğin renkteki yumağa dokun.",
+    "p_yn_yelek_or": "Babaanne senin için yelek örüyor.",
+    "p_yn_yelek_giy": "Yeleğin hazır! Sana çok yakıştı.",
+    "p_yn_cicek_dokun": "Yün çiçeklere dokun, açılsınlar.",
+    "p_yn_cicek_yardim": "Kapalı çiçeğe dokun. Bak, açılıyor!",
+    "p_yn_cicek_ritim": "Babaannenin şişleri tıkırdıyor. Sen de dokun!",
+    "p_yn_cicek_sevinc": "Bütün bahçe çiçek açtı!",
+    "p_yn_kaydirak_kay": "Kurdeleye çık ve aşağı kay!",
+    "p_yn_kaydirak_yardim": "Tepeye çık, sonra kurdeleden kay.",
+    "p_yn_kaydirak_sevinc": "Vay, ne hızlı kaydın!",
+    "p_yn_balon_bin": "Şu bere balona bin, uçuyoruz!",
+    "p_yn_balon_ucus": "Parmağınla balonu yönlendir, ponponları topla.",
+    "p_yn_balon_yardim": "Parmağını ponpona doğru götür.",
+    "p_yn_balon_gunbatimi": "Bak, güneş batıyor. Gökyüzü pembe oldu.",
+    "p_yn_balon_sevinc": "Ne çok ponpon topladın!",
+    "p_yn_balon_inis": "Battaniye Tepesine iniyoruz.",
+    "p_yn_final_kare": "Renkli kareleri yerleştir, battaniye olsun.",
+    "p_yn_final_yardim": "Parlayan kareye dokun, yerine gitsin.",
+    "p_yn_final_ort": "Babaanne sana battaniye ördü.",
+    "p_yn_final_saril": "Babaanne sana sarılıyor. Ne sıcacık!",
+    "p_yn_final_bilbo": "Bilbo da ayak ucuna kıvrıldı.",
+    "p_yn_final_uyku": "İyi geceler Feza. Tatlı rüyalar.",
+    "a_yn_final1": "O gece Feza, yumuşacık bir battaniyede uyumuş.",
+    "a_yn_final2": "Sabah uyandığında, battaniye gerçekten üstündeymiş.",
+    "a_yn_final3": "Sandalyede de rengârenk bir yelek duruyormuş.",
+    "p_yn_sabah": "Günaydın Feza! Babaanne sana yelek örmüş.",
+    "p_yn_cicek_ilmek": "Işıldayan ilmeklere sen de dokun!",
+    "p_yn_balon": "Hadi, hepimiz sepete! Bere balon uçuyor!",
+    "p_yn_ponpon": "Ponponları topla, battaniyeye renk olsun!",
+    "p_yn_yildiz": "Bak, ilk yıldızlar! Dokun da çınlasın!",
+    "p_yn_kopru2": "Bir yumak daha! Hadi it bakalım.",
+    "p_yn_kopru_bilbo": "Bak bak, Bilbo da yardım ediyor!",
+    "p_yn_final_tamam": "Battaniye bitti! Ne kadar sıcacık.",
+    "p_yn_final_sevgi": "İyi geceler Feza. Babaanne seni çok seviyor."
 }
   /*SESLER-SON*/;
+  // B15 (Babaannemin Yün Ülkesi): durak dosyalarının eski/öneri adları → kayıtlı p_yn_ anahtarı.
+  // LINES'ta sayılmayan (non-enumerable) özellik olarak durur: SES.LINES['p_yun_kopru'] doluymuş görünür,
+  // gen_voice.py ve Object.keys onları görmez (ayrı kayıt yapılmaz); soyle() gerçek anahtara çevirir.
+  const SES15_TAKMA = {
+    p_yun_kopru: 'p_yn_kopru_it', p_yun_kopru2: 'p_yn_kopru2', p_yun_kopru_bilbo: 'p_yn_kopru_bilbo', p_yun_kopru_tamam: 'p_yn_kopru_sevinc',
+    p_y15_kuzu: 'p_yn_kuzu_oksa', p_y15_kuzu_ilk: 'p_yn_kuzu_yumak', p_y15_kuzu_hepsi: 'p_yn_kuzu_sevinc',
+    p_yun_bilbo_dolandi: 'p_yn_bilbo_coz', p_yun_bilbo_kurtuldu: 'p_yn_bilbo_sevinc', p_yun_yumak_at: 'p_yn_bilbo_at', p_yun_bilbo_getirdi: 'p_yn_bilbo_getir',
+    p_yun_yelek_sec: 'p_yn_yelek_sec', p_yun_yelek_giy: 'p_yn_yelek_giy',
+    p_yun_cicek: 'p_yn_cicek_dokun', p_yun_ilmek: 'p_yn_cicek_ilmek',
+    p_yn_inis: 'p_yn_balon_inis',
+    p_yun_battaniye: 'p_yn_final_kare', p_yun_battaniye_tamam: 'p_yn_final_tamam', p_yun_iyigeceler: 'p_yn_final_sevgi',
+  };
+  for (const [a, k] of Object.entries(SES15_TAKMA)) if (LINES[k] && !(a in LINES)) Object.defineProperty(LINES, a, { value: LINES[k], enumerable: false });
 
   const sesSaat = () => performance.now() / 1000;
   const ovguMu = k => /^p_aferin/.test(k);
@@ -512,6 +585,7 @@ const SES = (() => {
     k = sesTaban(k);
     if (anlatici(k)) return { oncelik: 3, acil: 0, omur: 1e9, konu: null };
     if (/^(p|an)_uz_/.test(k)) return { oncelik: 2, acil: 1, omur: 18, konu: null };
+    if (/^p_yn_/.test(k)) return { oncelik: 2, acil: 1, omur: 14, konu: null };   // B15 Yün Ülkesi: durak talimatı/yardım/sevinç
     if (k === 'p_q_ekmek' || /^p_ip_oyuncak_/.test(k)) return { oncelik: 2, acil: 1, omur: 14, konu: null };
     if (ovguMu(k)) return { oncelik: 0, acil: 0, omur: 1.5, konu: null };
     if (k === 'p_yol') return { oncelik: 1, acil: 0, omur: 3, konu: null };
@@ -754,10 +828,11 @@ const SES = (() => {
     if (sesEskidi[sesTaban(s.k)]) return 'olay eskitti';
     const durum = typeof DURUM !== 'undefined' ? DURUM : 'oyun';
     if (s.k === 'p_secim' && durum !== 'baslik') return 'seçim bitti';
-    if (/^(a_giris\d|p_(?:[ybivfkcesq]|ip|uz)_uyku)$/.test(s.k) && durum !== 'giris') return 'uyku sahnesi bitti';
+    if (/^(a_giris\d|p_(?:[ybivfkcesq]|ip|uz|yn)_uyku)$/.test(s.k) && durum !== 'giris') return 'uyku sahnesi bitti';
     if (/^(?:p|an|a)_uz_/.test(s.k) || s.k === 'p_q_ekmek' || /^p_ip_oyuncak_/.test(s.k)) {
       if (!window.SES14 || !SES14.gecerli(s.k, s.o)) return 'yeni rüya konusu bitti';
     }
+    if (/^p_yn_/.test(s.k) && s.o && (s.o.bitti || s.o.done) && !/_sevinc$|_getir$|_yumak$|_giy$|_or$|_ort$|_saril$|_bilbo$/.test(s.k)) return 'B15 durak bitti';   // B15: biten durağın talimatı/yardımı söylenmez (sevinç söylenir)
     if (s.k === 'p_ip_giris' && (typeof BOLUM_NO !== 'undefined' && BOLUM_NO === 13) && (!(durum === 'oyun' || durum === 'giris') || (gP() && gP().x > 95 * T))) return 'ipek girişi bitti';
     if (anlatici(s.k)) return '';
     if (!sesSert(s)) return 'oyun bitti';
@@ -831,8 +906,8 @@ const SES = (() => {
   }
   function sesOnceden() {     // cümleleri boşta önceden çöz (ilk konuşmada gecikme olmasın); bu bölümün cümleleri önce
     if (!window.VOICE_MP3) return;
-    const bn = typeof BOLUM_NO !== 'undefined' ? BOLUM_NO : 1, harf = { 2: 'y', 3: 'b', 4: 'i', 5: 'v', 6: 'f', 7: 'k', 8: 'c', 9: 'e', 10: 'z', 11: 's', 12:'q', 13:'ip', 14:'uz' }[bn] || '';
-    const baska = k => { if (ses8Komsu(k)) return harf === 'c' ? 0 : 1; if (ses9Aile(k)) return harf === 'e' ? 0 : 1; if (ses11Aile(k)) return harf === 's' ? 0 : 1; const m = /^(?:p|a|an)_([ybivfkcesq]|ip|uz)_/.exec(k); return m && m[1] !== harf ? 1 : 0; };
+    const bn = typeof BOLUM_NO !== 'undefined' ? BOLUM_NO : 1, harf = { 2: 'y', 3: 'b', 4: 'i', 5: 'v', 6: 'f', 7: 'k', 8: 'c', 9: 'e', 10: 'z', 11: 's', 12:'q', 13:'ip', 14:'uz', 15:'yn' }[bn] || '';
+    const baska = k => { if (ses8Komsu(k)) return harf === 'c' ? 0 : 1; if (ses9Aile(k)) return harf === 'e' ? 0 : 1; if (ses11Aile(k)) return harf === 's' ? 0 : 1; const m = /^(?:p|a|an)_([ybivfkcesq]|ip|uz|yn)_/.exec(k); return m && m[1] !== harf ? 1 : 0; };
     // Diğer rüyalar sayfa yenilenerek açılır: onların PCM kayıtlarını bu oturumda
     // çözmek gereksiz iş ve bellektir. Beklenmeyen bir söz yine istenince çözülür.
     const ks = Object.keys(LINES).filter(k => VOICE_MP3[k] && !baska(k));
@@ -897,6 +972,9 @@ const SES = (() => {
   Object.assign(SES_TEK, { p_ip_giris:1, p_ip_kopru:1, p_ip_koprubitti:1, p_ip_minder:1, p_ip_kelebek:1, p_ip_perde:1, p_ip_binis:1, p_ip_final:1, p_ip_gok:1 });
   for (const k of Object.keys(LINES)) if (/^(?:p|an|a)_uz_/.test(k) || k === 'p_q_ekmek' || /^p_ip_oyuncak_/.test(k)) SES_TEK[k] = 1;
   Object.assign(SES_SAHNE, { p_uz_uyku:1, p_uz_giris:1, p_uz_sabah:1 });
+  // B15 (Babaannemin Yün Ülkesi): her cümle oyun başına bir kez; uyku/giriş/sabah sahne cümlesi
+  for (const k of Object.keys(LINES)) if (/^(?:p|a)_yn_/.test(k)) SES_TEK[k] = 1;
+  Object.assign(SES_SAHNE, { p_yn_uyku:1, p_yn_giris:1, p_yn_sabah:1, p_yn_final_uyku:1, p_yn_final_sevgi:1 });
   const SES_KURTAR = ['p_kurtar', 'p_kurtar1', 'p_kurtar2', 'p_kurtar3', 'p_kurtar4'], sesKurtarGec = [];
   const sesB2 = () => typeof BOLUM_NO !== 'undefined' && BOLUM_NO === 2;
   const sesB3 = () => typeof BOLUM_NO !== 'undefined' && BOLUM_NO === 3;
@@ -911,6 +989,13 @@ const SES = (() => {
       else if (/^a_(?:(?:y|b|i|v|f|k|c|e|s|q|ip)_)?final[23]$/.test(k)) k = 'a_uz_final' + k.slice(-1);
       else if (k === 'p_y_uyku') k = 'p_uz_uyku';
       else if (k === 'p_y_giris' || k === 'p_uyan') k = 'p_uz_giris';
+      else if (/^p_dost/.test(k) || k === 'p_yol') return;
+    }
+    if (typeof BOLUM_NO !== 'undefined' && BOLUM_NO === 15) {   // B15 Yün Ülkesi: ortak sahne adları → B15 cümlesi; Babaanne konuşmaz
+      if (SES15_TAKMA[k]) k = SES15_TAKMA[k];   // durak dosyasındaki takma ad → kayıtlı anahtar
+      if (/^a_(?:(?:y|b|i|v|f|k|c|e|s|q|ip|uz)_)?final[123]$/.test(k)) k = 'a_yn_final' + k.slice(-1);
+      else if (k === 'p_y_uyku') k = 'p_yn_uyku';
+      else if (k === 'p_y_giris' || k === 'p_uyan') k = 'p_yn_giris';
       else if (/^p_dost/.test(k) || k === 'p_yol') return;
     }
     if(typeof BOLUM_NO!=='undefined' && BOLUM_NO===12) {

@@ -5,6 +5,7 @@ Needs:  python3 -m pip install edge-tts   (internet while recording)   and ffmpe
 Run:    python3 gen_voice.py            only new/changed lines are recorded; the rest come from .ses_onbellek/
         python3 gen_voice.py --bolum14  only new space and five companion prompts -> sesler14.js; old banks untouched
         python3 gen_voice.py --hepsi    record everything again
+        python3 gen_voice.py --bolum15  only Bölüm 15 (Babaannemin Yün Ülkesi) lines (p_yn_ / a_yn_) -> sesler15.js
         python3 gen_voice.py --bolum13  only Bölüm 13 lines (p_ip_ / a_ip_) -> sesler13.js
         python3 gen_voice.py --bolum12  only Bölüm 12 lines (p_q_ / an_q_ / a_q_) -> sesler12.js (sesler.js is not touched)
 
@@ -103,11 +104,16 @@ CACHE = os.path.join(ROOT, ".ses_onbellek")
 OUT = os.path.join(ROOT, "sesler.js")
 OUT13 = os.path.join(ROOT, "sesler13.js")
 OUT14 = os.path.join(ROOT, "sesler14.js")
+OUT15 = os.path.join(ROOT, "sesler15.js")   # Bölüm 15 (Babaannemin Yün Ülkesi): p_yn_ Pırıl, a_yn_ anlatıcı; Babaanne konuşmaz
 OUT12 = os.path.join(ROOT, "sesler12.js")   # Bölüm 12 cümleleri (p_q_ an_q_ a_q_): index.html sesler.js'ten sonra yükler
 
 
 def bolum13(key):
     return re.match(r"^(p|a)_ip_", key) is not None
+
+def bolum15(key):
+    return re.match(r"^(p|a)_yn_", key) is not None
+
 
 def bolum12(key):
     return re.match(r"^(p|an|a)_q_", key) is not None
@@ -266,10 +272,11 @@ async def main():
     only12 = "--bolum12" in sys.argv
     only13 = "--bolum13" in sys.argv
     only14 = "--bolum14" in sys.argv
+    only15 = "--bolum15" in sys.argv
     onlyisil = "--isil" in sys.argv
-    if sum((only12, only13, only14)) > 1:
+    if sum((only12, only13, only14, only15)) > 1:
         sys.exit("Choose one chapter output at a time")
-    lines = {k: t for k, t in all_lines.items() if bolumisil(k)} if onlyisil else {k: t for k, t in all_lines.items() if bolum14(k)} if only14 else {k: t for k, t in all_lines.items() if bolum13(k) and not bolum14(k)} if only13 else {k: t for k, t in all_lines.items() if bolum12(k) and not bolum14(k)} if only12 else all_lines
+    lines = {k: t for k, t in all_lines.items() if bolum15(k)} if only15 else {k: t for k, t in all_lines.items() if bolumisil(k)} if onlyisil else {k: t for k, t in all_lines.items() if bolum14(k)} if only14 else {k: t for k, t in all_lines.items() if bolum13(k) and not bolum14(k)} if only13 else {k: t for k, t in all_lines.items() if bolum12(k) and not bolum14(k)} if only12 else all_lines
     if "--hepsi" in sys.argv:
         for k, t in lines.items():
             if os.path.exists(cache_path(k, t)):
@@ -303,6 +310,9 @@ async def main():
     if only14:
         write_out(OUT14, mp3, dur, True)
         return
+    if only15:
+        write_out(OUT15, mp3, dur, True)
+        return
     k12 = [k for k in mp3 if bolum12(k) and not bolum14(k)]
     k13 = [k for k in mp3 if bolum13(k) and not bolum14(k)]
     if not only13:
@@ -312,9 +322,11 @@ async def main():
     if not only12 and not only13:
         k14 = [k for k in mp3 if bolum14(k)]
         write_out(OUT14, {k: mp3[k] for k in k14}, {k: dur[k] for k in k14}, True)
+        k15 = [k for k in mp3 if bolum15(k)]
+        write_out(OUT15, {k: mp3[k] for k in k15}, {k: dur[k] for k in k15}, True)
         kis = [k for k in mp3 if bolumisil(k)]
         write_out(OUT_ISIL, {k: mp3[k] for k in kis}, {k: dur[k] for k in kis}, True)
-        rest = [k for k in mp3 if not bolumisil(k) and not bolum12(k) and not bolum13(k) and not bolum14(k)]
+        rest = [k for k in mp3 if not bolumisil(k) and not bolum12(k) and not bolum13(k) and not bolum14(k) and not bolum15(k)]
         write_out(OUT, {k: mp3[k] for k in rest}, {k: dur[k] for k in rest}, False)
         keep = {os.path.basename(cache_path(k, t)) for k, t in all_lines.items()}
         for f in os.listdir(CACHE):  # drop recordings of lines that no longer exist and temp leftovers
@@ -328,6 +340,8 @@ def write_out(path, mp3, dur, part12):
         if part12:   # loaded after sesler.js: adds to the same tables
             if path == OUT_ISIL:
                 f.write("// Feza ve Pırıl – Işıl (Bölüm 3 finali) anlatıcı sesleri; python3 gen_voice.py --isil.\n")
+            elif path == OUT15:
+                f.write("// Feza ve Pırıl – Babaannemin Yün Ülkesi (Bölüm 15) sesleri; python3 gen_voice.py --bolum15. Babaanne konuşmaz.\n")
             elif path == OUT14:
                 f.write("// Feza ve Pırıl – Annemle Yıldız Yolculuğu ve yeni B12/B13 ipuçları; python3 gen_voice.py --bolum14.\n")
             elif path == OUT13:

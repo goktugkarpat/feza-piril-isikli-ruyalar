@@ -35,6 +35,7 @@ Korkutucu hiçbir şey, kaybetmek yoktur. Feza okuma bilmediği için her şey P
     kaplumbağalar, gölette kayık ve tepede piknik.
 12. **İpek Göğü** — Feza, annesi ve Pırıl ay ışıklı gök bahçelerinde ışık köklerini büyütür, bulutlarda zıplar, yaşayan bir yaprakla uçar.
 13. **Annemle Yıldız Yolculuğu** — Feza ile annesi Ay, Mars, Jüpiter ve Uranüs'ü keşfeder; yolculuk Feza'nın yatağına dönüşle biter.
+14. **Babaannemin Yün Ülkesi** — Feza, Babaanne ve halasının köpeği Bilbo yünden bir ülkede gezer: yumağı itip köprü örer, kuzuları okşar, Bilbo'yla yumak oynar, Babaanne Feza'ya yelek örer, kurdeleden kayıp bere balonla uçarlar; rüya battaniyenin altında sarılarak biter. (Rafta en baştadır.)
 
 ![Annemle Yıldız Yolculuğu: Ay'da](ekran/yildiz_yolculugu.jpg)
 
@@ -65,7 +66,7 @@ Korkutucu hiçbir şey, kaybetmek yoktur. Feza okuma bilmediği için her şey P
 ## Ebeveyn için notlar
 
 - **Sessiz açmak:** adresin sonuna `?sessiz` ekle. Altyazı için `?altyazi`.
-- **Doğrudan bir rüya açmak:** `?bolum=1` … `?bolum=9` veya `?bolum=11` … `?bolum=14`. Açılışı da atlamak için `?sessiz&atla&bolum=5`.
+- **Doğrudan bir rüya açmak:** `?bolum=1` … `?bolum=9` veya `?bolum=11` … `?bolum=15`. Açılışı da atlamak için `?sessiz&atla&bolum=5`.
 - **Kayıtları sıfırlamak:** rüya seçim ekranında sol üst köşeye 3 saniye basılı tut.
 - Bütün rüyalar baştan açıktır, kilit yoktur. Bitirilen rüyalar cihazda saklanır.
 - **Ses:** anlatım doğal bir Türkçe kadın sesiyle önceden kaydedildi.

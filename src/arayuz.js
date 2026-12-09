@@ -952,7 +952,7 @@ const ARAYUZ = (() => {
     const fs = Math.round(Math.min(H * 0.06, W * 0.055)), h = Math.ceil(fs * 2);
     const c = tuval(Math.ceil(fs * 9), h), x = c.getContext('2d');
     const bn = typeof BOLUM_NO !== 'undefined' ? BOLUM_NO : 1;
-    const bas = bn === 14 ? 'Yıldızlarla güzel bir yolculuk!' : bn === 13 ? 'Gökyüzü uyandı!' : bn === 12 ? 'Annemle güzel bir gün!' : bn === 11 ? 'Ay Balosu başladı!' : bn === 9 ? 'Ejderha Kalbi parladı!' : bn === 8 ? 'Balkabağı Şenliği!' : bn === 7 ? 'Kuzey ışıkları yandı!' : bn === 6 ? 'Şenlik başladı!' : bn === 5 ? 'Dağın kalbi uyandı!' : bn === 4 ? 'İnci Denizi ışıl ışıl!' : bn === 3 ? 'Gökkuşağı geldi!' : bn === 2 ? 'Gökyüzü ışıl ışıl!' : 'Orman ışıl ışıl!';
+    const bas = bn === 15 ? 'Babaannemle yün ülkesinde!' : bn === 14 ? 'Yıldızlarla güzel bir yolculuk!' : bn === 13 ? 'Gökyüzü uyandı!' : bn === 12 ? 'Annemle güzel bir gün!' : bn === 11 ? 'Ay Balosu başladı!' : bn === 9 ? 'Ejderha Kalbi parladı!' : bn === 8 ? 'Balkabağı Şenliği!' : bn === 7 ? 'Kuzey ışıkları yandı!' : bn === 6 ? 'Şenlik başladı!' : bn === 5 ? 'Dağın kalbi uyandı!' : bn === 4 ? 'İnci Denizi ışıl ışıl!' : bn === 3 ? 'Gökkuşağı geldi!' : bn === 2 ? 'Gökyüzü ışıl ışıl!' : 'Orman ışıl ışıl!';
     x.font = `400 ${fs}px ${FONT_SERIF}`;
     const w = Math.max(c.width, Math.ceil(x.measureText(bas).width + fs * 0.8)); c.width = w;
     x.textAlign = 'center'; x.textBaseline = 'middle'; x.font = `400 ${fs}px ${FONT_SERIF}`;
@@ -1007,6 +1007,7 @@ const ARAYUZ = (() => {
   function sonSatirlar() {   // her tür: toplam kadar yuva, toplanan kadar dolu/parlak (hiç toplanmayan tür çıkmaz)
     const say = v => Math.max(0, Math.min(40, Math.floor(v || 0)));
     const satir = [];
+    if (BOLUM_NO === 15) return satir;   // Bölüm 15: Bölüm 1'in çiçek/Pofuduk sayaçları gösterilmez (hatıra sabah odasında: battaniye, yelek, yumak)
     if (BOLUM_NO === 14) {
       const n=Math.max(0,Math.min(12,Math.floor(Number(V14.activity)||0))),groups=Math.ceil(n/UI_SATIR_EN),per=groups?Math.ceil(n/groups):0;
       for(let k=0,left=n;k<groups;k++){const m=Math.min(per,left);satir.push({tur:'yildiz',n:m,dolu:m,yeniTur:k===0,grupN:groups,ofs:n-left});left-=m;}
@@ -1113,7 +1114,7 @@ const ARAYUZ = (() => {
   }
   // kartın üst kenarının arkasından bakan iki Pofuduk (kenarın altı görünmez; minik patileri kenara tutunur)
   function bakanCiz(tm, q, L, onde) {
-    if (BOLUM_NO === 13 || BOLUM_NO === 14) return;
+    if (BOLUM_NO === 13 || BOLUM_NO === 14 || BOLUM_NO === 15) return;
     for (let i = 0; i < 2; i++) {
       const qi = q - i * 0.3; if (qi <= 0) continue;
       const cik = uiBack(uiSeg(qi, 0, 0.7)), s = L.boy * 1.25, yon = i ? 1 : -1, renk = i ? 2 : 1;
@@ -1137,7 +1138,7 @@ const ARAYUZ = (() => {
   }
   // tekrar düğmesinin iki yanında zıplayan iki Pofuduk (kartın dışında)
   function kutlamaCiz(tm, q, L) {
-    if (BOLUM_NO === 13 || BOLUM_NO === 14 || q <= 0) return;
+    if (BOLUM_NO === 13 || BOLUM_NO === 14 || BOLUM_NO === 15 || q <= 0) return;
     const taban = L.by + L.R * 0.85;
     for (let i = 0; i < 2; i++) {
       const sc = uiBack(uiSeg(q, 0.2 + i * 0.18, 0.7 + i * 0.18)); if (sc <= 0.01) continue;
