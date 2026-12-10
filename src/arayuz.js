@@ -1266,11 +1266,14 @@ const ARAYUZ = (() => {
     try { if (typeof omPerde !== 'undefined' && omPerde) { omPerde.hedef = 1; omPerde.hiz = 2.4; bekle = 480; } } catch (e) {}
     setTimeout(() => {
       try { sessionStorage.removeItem('fezaIsikSec'); sessionStorage.removeItem('fezaGecis'); } catch (e) {}
-      try {
-        const q = new URLSearchParams(location.search); q.delete('bolum'); q.delete('atla'); q.delete('nogecis');
+      const git = () => { try {
+        const q = new URLSearchParams(location.search); q.delete('bolum'); q.delete('atla'); q.delete('nogecis'); q.delete('raf');
         const qs = q.toString().replace(/=(&|$)/g, '$1');
         location.replace(location.pathname + (qs ? '?' + qs : ''));
-      } catch (e) { try { location.reload(); } catch (e2) {} }
+      } catch (e) { try { location.reload(); } catch (e2) {} } };
+      // raftan çerçevede açılan rüya: raf sayfası çerçeveyi kapatır, yenileme yok (oyun.js omRafaDon); cevap gelmezse eski yol
+      if (typeof omRafaDon === 'function' && omRafaDon()) { setTimeout(git, 2500); return; }
+      git();
     }, bekle);
   }
   function geriBasla(parmak, tus) {

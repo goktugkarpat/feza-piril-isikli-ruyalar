@@ -828,6 +828,8 @@ const FZ_AMB11 = [[214, 232, 255], [170, 128, 236]];   // Bölüm 11: ay ışı�
 const fzAmbS = ['', ''], fzAmbK = [-1, -1], FZ_AMB_N = Object.keys(FZ_AMB);
 const FZ_HALE = [[0, 1], [0.22, 0.55], [0.5, 0.16], [1, 0]], FZ_HALE_K = 0.24 * 0.85;   // ortak.js glow() profili × hale gücü
 function fzAmb() {
+  const ort = typeof window.FZ_ORTAM === 'function' ? window.FZ_ORTAM(P.rx ?? P.x, P.y) : null;   // Bölüm 15 (dunya15.js): gün aşamasının ortam ışığı [kenar, yer yansıması]
+  if (ort && ort.amb) return ort.amb;
   const w = typeof DNR !== 'undefined' && DNR ? DNR : null;
   for (let j = 0; j < 2; j++) {
     let r = 0, gg = 0, b = 0, t = 0;
@@ -979,6 +981,13 @@ function drawFeza(tm) {
     x.globalAlpha = 0.07; x.fillStyle = '#5a3f9e'; x.fillRect(0, px * 0.64, px, px * 0.36);
     x.globalAlpha = 1; x.globalCompositeOperation = 'source-over';
   }
+  const fzOrt = typeof window.FZ_ORTAM === 'function' ? window.FZ_ORTAM(bx, by) : null;   // Bölüm 15 (dunya15.js): gün aşamasının tonu, alt yansıması, kenar ışığı ve kontur renkleri
+  if (fzOrt) {
+    x.globalCompositeOperation = 'source-atop'; x.globalAlpha = fzOrt.tonA; x.fillStyle = fzOrt.ton; x.fillRect(0, 0, px, px);
+    x.globalAlpha = fzOrt.altA; x.fillStyle = fzOrt.alt; x.fillRect(0, px * 0.64, px, px * 0.36);
+    x.globalAlpha = 1; x.globalCompositeOperation = 'source-over';
+    fzRim(fzOrt.lx, fzOrt.ly, 0.55 * S, fzOrt.kenar, fzOrt.kenarA);
+  }
   if (deniz) {
     // Suyun üstten mint yansıması; arkadaki koyu, sıcak saç/ten korunur.
     x.globalCompositeOperation = 'source-atop'; x.globalAlpha = 0.055; x.fillStyle = '#559cab'; x.fillRect(0, px * 0.43, px, px * 0.57);
@@ -1018,10 +1027,10 @@ function drawFeza(tm) {
     g.globalAlpha = hv; g.drawImage(fzHaloS2(), (bx - cam.x - 36) * S, (by - cam.y - 34 - 46) * S, 72 * S, 92 * S); g.globalAlpha = 1;
     const d1 = Math.max(1, 0.26 * S), d2 = d1 + Math.max(0.9, 0.27 * S);
     if (!fzO || fzO.width !== px) { if (!fzO) { fzO = document.createElement('canvas'); fzOX = fzO.getContext('2d'); } fzO.width = fzO.height = px; }
-    fzRing(fzOX, fzO, d2, b3 ? '#a8668f' : b9 ? '#8a5878' : '#fff1d6');   // Bölüm 3 (aydınlık gök): krem yerine yumuşak erik tonu dış kenar – açık zeminde de seçilsin (Bölüm 9 pastel vadi de: krem kenar pijamayı zemine eritiyordu)
-    g.globalAlpha = a * (gk < 1 ? smooth(clamp(gk * 2, 0, 1)) : 1) * (b2 ? 0.32 : b3 ? 0.24 : b9 ? 0.3 : 0.32); g.drawImage(fzO, gx0, gy0);
-    fzRing(fzRX, fzR, d1, b3 ? '#3a1d3c' : b9 ? '#3a1d3c' : '#0c1233');
-    g.globalAlpha = a * (gk < 1 ? smooth(clamp(gk * 2, 0, 1)) : 1) * (b3 ? 0.55 : b9 ? 0.72 : 0.6); g.drawImage(fzR, gx0, gy0);
+    fzRing(fzOX, fzO, d2, fzOrt ? fzOrt.dis : b3 ? '#a8668f' : b9 ? '#8a5878' : BOLUM_NO === 16 ? '#8a5a48' : '#fff1d6');   // Bölüm 3 (aydınlık gök): krem yerine yumuşak erik tonu dış kenar – açık zeminde de seçilsin (Bölüm 9 pastel vadi de: krem kenar pijamayı zemine eritiyordu)
+    g.globalAlpha = a * (gk < 1 ? smooth(clamp(gk * 2, 0, 1)) : 1) * (fzOrt ? fzOrt.disA : b2 ? 0.32 : b3 ? 0.24 : b9 ? 0.3 : 0.32); g.drawImage(fzO, gx0, gy0);
+    fzRing(fzRX, fzR, d1, fzOrt ? fzOrt.ic : b3 ? '#3a1d3c' : b9 ? '#3a1d3c' : '#0c1233');
+    g.globalAlpha = a * (gk < 1 ? smooth(clamp(gk * 2, 0, 1)) : 1) * (fzOrt ? fzOrt.icA : b3 ? 0.55 : b9 ? 0.72 : 0.6); g.drawImage(fzR, gx0, gy0);
     fzKx = gx0; fzKy = gy0; fzKa = a; fzKb2 = b2;
   } else fzKa = 0;
   if (gk < 1) {   // önce eski kare, üstüne yeni: ilk yarıda eski tam, yeni belirir; ikinci yarıda yeni tam, eski söner (gövde hiç saydamlaşmaz)

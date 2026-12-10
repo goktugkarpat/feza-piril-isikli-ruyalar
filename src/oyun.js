@@ -38,6 +38,7 @@ if (BOLUM_NO === 4) P.deniz = true;
 const GIRDI = { eksen: 0, ziplaBasili: false, dugme: { x: 0, y: 0, r: 0, basili: false }, hedefX: null, hedefY: null, hareket: false };
 let omIsit = (typeof BOLUM_NO !== 'undefined' && BOLUM_NO >= 2 && BOLUM_NO <= 14);   // Dünya atlaslarını uyku girişi altında karelere bölerek hazırla.
 let omAile14Isindi = false;
+let omYunGirisIsindi = false;
 let omGecis = null, omFinalPlan = false, omAcilis = null;   // Bölüm geçişi / Bölüm 2 final planı (başta tanımlı: kamera yüklenirken okur)
 let axis = 0, jumpHeld = false, jumpPressed = false, started = false, startT = 0, moved = false;
 const keys = {};
@@ -59,17 +60,34 @@ function omGuvenliOlc() {
     const cs = getComputedStyle(d);
     omGuvenli.sol = parseFloat(cs.paddingLeft) || 0; omGuvenli.alt = parseFloat(cs.paddingBottom) || 0;
   } catch (_) { omGuvenli.sol = omGuvenli.alt = 0; }
+  omUstGuvenli();
 }
-function dugmeYeri() {   // CSS px; iPad'de çap ~150–184 px: Feza'nın parmağı köşeye kadar gitmiyor, düğme büyük ve biraz içeride
+// Raftan açılan rüya, raf sayfasının üstündeki tam ekran çerçevede (iframe, ?bolum=N&raf) çalışır (ayrıntı: dosya sonu, omRuyaAc).
+// iPad çerçeveye çentik/ana ekran çubuğu payı vermeyebilir: raf sayfasının payları kullanılır (büyük olan).
+let omRafCerceve = false; try { omRafCerceve = Q.has('raf') && window.parent !== window; } catch (_) {}
+function omUstGuvenli() {
+  if (!omRafCerceve) return;
+  let u = null; try { u = window.parent.omGuvenliPay && window.parent.omGuvenliPay(); } catch (_) {}   // farklı köken (file://): yok
+  if (!u) return;
+  omGuvenli.sol = Math.max(omGuvenli.sol, u.sol); omGuvenli.alt = Math.max(omGuvenli.alt, u.alt);
+  const b = document.getElementById('bolum-geri');
+  if (b) { b.style.top = 'calc(16px + max(env(safe-area-inset-top, 0px), ' + u.ust + 'px))'; b.style.right = 'calc(16px + max(env(safe-area-inset-right, 0px), ' + u.sag + 'px))'; }
+}
+function omBabaanneDikey() { return (BOLUM_NO === 15 || BOLUM_NO === 16) && innerWidth < innerHeight; }
+function dugmeYeri() {   // CSS px; iPad'de düğme parmakla kolayca bulunacak kadar büyük.
   omGuvenliOlc();
-  const r = clamp(Math.min(innerWidth, innerHeight) * 0.1, 48, 92);
+  const r = clamp(Math.min(innerWidth, innerHeight) * 0.1, 48, 92), aileDikey = omBabaanneDikey();
+  const aileRuyasi = BOLUM_NO === 15 || BOLUM_NO === 16;
+  const solBosluk = aileRuyasi ? (aileDikey ? 24 : 40) : clamp(innerWidth * .28 - 75, 18, 140);
+  const altBosluk = aileRuyasi ? (aileDikey ? 24 : 32) : Math.min(60, innerHeight * .1);
   GIRDI.dugme.r = r;
-  GIRDI.dugme.x = omGuvenli.sol + r + clamp(innerWidth * .28 - 75, 18, 140);
-  GIRDI.dugme.y = innerHeight - omGuvenli.alt - r - Math.min(60, innerHeight * .1);
+  GIRDI.dugme.x = omGuvenli.sol + r + solBosluk;
+  GIRDI.dugme.y = innerHeight - omGuvenli.alt - r - altBosluk;
 }
 // cömert isabet alanı: 5 yaş parmağı için düğmenin 2 katı + sol alt köşenin tamamı
 function dugmede(x, y) {
   const d = GIRDI.dugme;
+  if (omBabaanneDikey()) return Math.hypot(x - d.x, y - d.y) < d.r * 1.35 || (x < d.x && y > d.y);
   if (Math.hypot(x - d.x, y - d.y) < d.r * 2.0) return true;
   return x < d.x + d.r * 1.5 && y > d.y - d.r * 1.5;
 }
@@ -178,8 +196,9 @@ function readInput() {
 // Uçuş girdisi (tek nesne, her karede yeniden yazılır): eksenY -1 yukarı .. +1 aşağı (klavye), eksenX (-1..1), basili (parmak var mı),
 // hedefY / hedefX: parmağın DÜNYA koordinatı (yoksa null)
 const OM_UCUS_GIRDI = { eksenY: 0, eksenX: 0, basili: false, hedefY: null, hedefX: null };
-// Rüya seçilince sayfa yenilenir ve tarayıcı sesi yeniden kilitler: anlatım dokunuşa kadar susup sonra birden gelirdi.
-// Yenilemeyle başlayan bölümde ilk dokunuşa kadar karanlıkta yumuşak bir ışık bekler (en çok 20 sn), sonra anlatımla birlikte başlar.
+// YALNIZ YEDEK YOL: raf artık rüyayı sayfa yenilemeden, üstte bir çerçevede açar (omRuyaAc); bu ışık rafta hiç görünmez.
+// Çerçeve kurulamaz da sayfa yenilenirse tarayıcı sesi yeniden kilitler: anlatım dokunuşa kadar susup sonra birden gelirdi.
+// O durumda ilk dokunuşa kadar karanlıkta yumuşak bir ışık bekler (en çok 20 sn), sonra anlatımla birlikte başlar.
 let omKilitIste = false, omKilitBitti = false, omSesBekliyor = false;
 function omKilitBekle() {
   if (omSesBekliyor) return true;
@@ -431,7 +450,7 @@ function omDusus(suda) {
 // yatay hızına hafifçe ekleyip kenara kondur. En çok ~24 birim (yarım kare) açık, en çok +150 birim/sn fark; gözle seçilmez.
 const OM_YARDIM = { ACIK: 24, FARK: 150 };
 // Bölüm 2 (suyun üstünde taştan taşa) ve Bölüm 3 (bulutlar): daha affedici fizik; Bölüm 1'e dokunmaz
-if (BOLUM_NO >= 2 && BOLUM_NO <= 14) { Object.assign(OM, { COYOTE: 0.23, TAMPON: 0.2, HAVA_IVME: 2300, KENAR: 17 }); OM_YARDIM.ACIK = 80; OM_YARDIM.FARK = 190; }
+if ((BOLUM_NO >= 2 && BOLUM_NO <= 14) || BOLUM_NO === 16) { Object.assign(OM, { COYOTE: 0.23, TAMPON: 0.2, HAVA_IVME: 2300, KENAR: 17 }); OM_YARDIM.ACIK = 80; OM_YARDIM.FARK = 190; }
 else { Object.assign(OM, { COYOTE: 0.20, HAVA_IVME: 1600, KENAR: 15 }); OM_YARDIM.ACIK = 44; }   // Bölüm 1: biraz daha affedici (5 yaş), ama ormanın hissi aynı
 let omYardimIstek = 0;   // omHavaYardim ara sonucu (her adımda yeni kapanış fonksiyonu yok)
 function omYardimDene(kenar, top, s, lead) {   // kenar: platformun Feza'ya bakan x'i, top: üst y
@@ -1074,6 +1093,15 @@ OLAY.on('gokkusagiTamam', () => omFinalPlanla(2));    // Bölüm 3'ün sonu: gö
 // Yedek (zayıf ağda bir modül yüklenemediyse oyun sonsuza dek sürmesin): Bölüm 3'te 'gokkusagi' türü yoksa, kuzucuklar tamam
 // (ya da 'kuzu' türü de yoksa) ve Feza Gökkuşağı Tepesi'ne vardıysa sabah finaline geç.
 function omSonYedek() {
+  // Bölüm 16: final modülü yüklenemediyse terasa varınca, final takıldıysa 26 sn sonra sabaha geç
+  if (BOLUM_NO === 16) {
+    if (!omFinalPlan && DURUM === 'oyun') {
+      const A = window.MutfakAile16;
+      if (!A && !P.ucus && P.ground && window.MUTFAK16 && Math.abs(P.x - MUTFAK16.X.final) < 6 * T) omFinalPlanla(2);   // final modülü yoksa
+      else if (A && A.final && A.finalT > 26) omFinalPlanla(.45);   // final takıldıysa
+    }
+    return;
+  }
   if (BOLUM_NO === 14) { if (!omFinalPlan && DURUM==='oyun' && !P.ucus && P.ground && BOLUM.final && !TUR.al('k14Final') && Math.abs(P.x-BOLUM.final.x)<6*T) omFinalPlanla(2); return; }
   if (BOLUM_NO === 8) { om8SonYedek(); return; }
   if (BOLUM_NO === 9) { om9SonYedek(); return; }
@@ -1118,7 +1146,7 @@ function omKapi() {   // uçuş kapısı (türü gerçekten yüklüyse; yoksa ye
 function omKuzuGeride(o) { const U = BOLUM.ucus, k = omKapi(); return !!(U && isFinite(U.x0) && o.x < U.x0 && (omUcusBitti || (k && (k.bitti || k.done))) && P.x > U.x0); }
 function omKapiBitti(k) { return omUcusBitti || !!(k && (k.bitti || k.done)); }
 function HEDEF() {
-  if (BOLUM_NO === 16) return !P.ucus && window.MutfakOyun16 ? (MutfakOyun16.hedef() || (MutfakOyun16.tamam ? BOLUM.final : null)) : null;
+  if (BOLUM_NO === 16) return window.MUTFAK16 && MUTFAK16.hedef ? MUTFAK16.hedef() : null;
   if (BOLUM_NO === 15) return !P.ucus && !V15.final ? YUN15.hedef() : null;
   if (BOLUM_NO === 14) return window.UZAY14 && UZAY14.hedef ? UZAY14.hedef() : null;
   if (omFinalPlan || P.ucus) return null;   // final yolda / uçuşta yol gösterme yok
@@ -1525,11 +1553,15 @@ function stepCam(dt, snap) {
     }
   }
   omDikkatHesap(dt, snap, px, py);
-  // Dikey ekranda hem kasenin sol ucu hem de Babaanne'nin tavası aynı anda görünür.
-  const mutfakKadraj = BOLUM_NO === 16 && W < H ? Mutfak16.kamera(px) : null;
+  // Tezgâh kadrajı iki ekran yönünde: dikeyde kasenin sol ucu ve Babaanne'nin tavası birlikte sığar (uzaklaş),
+  // yatayda tezgâh yakınlaşır (görünür en ≈ 700 birim).
+  const tezgah = BOLUM_NO === 16 && window.Mutfak16 ? Mutfak16.kamera(px) : null;
+  const mutfakKadraj = tezgah?.pay > 0 ? tezgah : null;
+  const aileDikey = omBabaanneDikey() && !P.ucus && DURUM === 'oyun';
+  if (aileDikey) omZ.hz = Math.min(omZ.hz, VH * (W / H) / 520);
   if (mutfakKadraj) {
-    const tezgahZoom = VH * (W/H) / 398;
-    omZ.hz = lerp(omZ.hz, Math.min(omZ.hz, tezgahZoom), mutfakKadraj.pay);
+    if (W < H) omZ.hz = lerp(omZ.hz, Math.min(omZ.hz, VH * (W/H) / 398), mutfakKadraj.pay);
+    else omZ.hz = lerp(omZ.hz, Math.max(omZ.hz, VH * (W/H) / 700), mutfakKadraj.pay);
   }
   const uw = omUcusKamera(dt, snap, px, py);
   const kw = om8KapiKamera(dt, snap);   // Bölüm 8 kapı sahnesi: yakın kadraj
@@ -1550,8 +1582,8 @@ function stepCam(dt, snap) {
   // ileri bakış: yüz yönü + hız; yavaş dönsün ki yön değiştirince ekran savrulmasın
   const sp = clamp(P.vx / OM.KOS, BOLUM_NO === 4 ? -1.45 : -1, BOLUM_NO === 4 ? 1.45 : 1);
   const asp0 = W / Math.max(H, 1), pfy = clamp((1.2 - asp0) / 0.5, 0, 1);   // pfy: dikey (portre) ekran ağırlığı
-  const bakHedef = (BOLUM_NO === 12 || BOLUM_NO === 14)
-    // B12: anne hep Feza'nın ~90–160 birim arkasında. İleri bakış az, kadraj ikisinin ortasına yakın (dik iPad'de anne ekran dışında kalmasın)
+  const bakHedef = (BOLUM_NO === 12 || BOLUM_NO === 14 || BOLUM_NO === 16)
+    // B12: anne hep Feza'nın ~90–160 birim arkasında (B16: Babaanne ~100 birim solunda, düğmenin sağında kalsın). İleri bakış az, kadraj ikisinin ortasına yakın (dik iPad'de anne ekran dışında kalmasın)
     ? P.f * (VW * (P.ucus ? 0.1 : 0.05) - 45) + sp * VW * 0.06
     : P.f * (46 + VW * 0.17 * pfy) + sp * (64 + VW * 0.1 * pfy);   // portrede dar görüş: daha çok ileri bak (Feza kenara yapışmasın)
   omC.bak = snap ? bakHedef : lerp(omC.bak, bakHedef, 1 - Math.exp(-dt * (Math.abs(sp) > 0.3 ? 1.6 : 0.7)));
@@ -1576,6 +1608,14 @@ function stepCam(dt, snap) {
   else if (odak > omC.odak + 14) omC.odak = odak - 14; else if (odak < omC.odak - 14) omC.odak = odak + 14;
   const maxX = Math.max(0, COLS * T - VW);
   let tx = clamp(omC.odak - VW / 2, 0, maxX);
+  if (aileDikey && !mutfakKadraj) {
+    const ba = BOLUM_NO === 16 ? window.ESLER16?.ba : window.BABAANNE15?.st;
+    const bi = BOLUM_NO === 16 ? window.ESLER16?.bi : window.BILBO15?.st;
+    if (Number.isFinite(ba?.x) && Number.isFinite(bi?.x) && ba.hazir !== false && bi.hazir !== false) {
+      const sol = Math.min(ba.x, px) - 30, sag = Math.max(bi.x, px) + 50;
+      if (sag - sol < VW) tx = clamp(clamp(tx, sag - VW, sol), 0, maxX);
+    }
+  }
   // açıklıkta ağacın tacı çerçevede kalsın (sola geri yürürken de): Feza sol kenara ekranın %20'sinden fazla yaklaşmadan kamerayı sağa it.
   // Ağaca 18 kareden yakınken tam, 24 karede sıfır; ağaç yanınca final çerçevesi devralır.
   if (typeof TREE !== 'undefined' && TREE && !TREE.done && DURUM === 'oyun') {
@@ -1588,9 +1628,13 @@ function stepCam(dt, snap) {
   else if (py > omC.tabanY) omC.tabanY = py;   // aşağı düşüyor
   // düz zeminde ayaklar ekranın ~%76'sında: üstte bol orman/gökyüzü, altta az toprak
   const ust = VHg * 0.32, alt = VHg * 0.87, yMax = ROWS * T - VHg + 8;
-  let ty = omC.tabanY - VHg * lerp(0.76, 0.82, pfy) + omZ.yo, st = P.ground ? 0.42 : 0.5;
+  const zeminPayi = aileDikey ? 0.74 : lerp(0.76, 0.82, pfy);
+  const yukseklikOfs = aileDikey ? omZ.yo * 0.45 : omZ.yo;
+  let ty = omC.tabanY - VHg * zeminPayi + yukseklikOfs, st = P.ground ? 0.42 : 0.5;
   if (py - ty < ust) { ty = py - ust; st = 0.2; }
   if (py - ty > alt) { ty = py - alt; st = 0.14; }
+  // B16 zemin kilidi: Feza üst raftayken yerdeki Babaanne ve Bilbo kadrajda kalsın (görüntünün altında zemin +24; Feza'nın başı kesilmez)
+  if (BOLUM_NO === 16 && !P.ucus) ty = Math.max(ty, Math.min(py - 110, 744 - VHg));
   // düşerken aşağıya ileri bakış: hızlı düşüşte kamera geride kalıp Feza'yı ekranın dibine (sert sınıra) itmesin; nereye ineceği görünsün
   const dusK = (!P.ground && !P.ucus && !(P.fade > 0) && !snap) ? clamp((P.vy - 250) / 450, 0, 1) : 0;
   omC.dus = snap ? 0 : lerp(omC.dus || 0, dusK, 1 - Math.exp(-dt * (dusK > (omC.dus || 0) ? 6 : 3)));
@@ -1873,7 +1917,7 @@ function omCozUygula() {
   omBoyutla();
   omCozSifirla();
 }
-addEventListener('resize', resize); resize();
+addEventListener('resize', () => { if (!omRuya) resize(); }); resize();   // rüya çerçevedeyken raf tuvali küçük kalır (dönüşte omRuyaKapat boyutlar)
 OLAY.on('durum', () => omCozSifirla());
 nesneleriKur();
 // sabit adım durumu: önceki adım (omOnc), fizik (omSim), çizim (omR) konumları
@@ -1970,9 +2014,104 @@ function omSecimBaslat() {
 function omSecildi(id) {
   if (!omSecimAktif || BOLUM_SECENEKLERI.indexOf(+id) < 0) return;
   omSecimAktif = false;
-  if (+id !== 1) { try { sessionStorage.setItem('fezaIsikSec', String(+id)); } catch (e) {} try { const u = new URL(location.href); u.searchParams.delete('bolum'); u.hash = ''; location.replace(u.href); } catch (e) { location.reload(); } }
-  else begin();
+  if (+id === 1) { begin(); return; }
+  if (omRuyaAc(+id)) return;   // sayfa yenilenmeden, tam ekran çerçevede (aşağıda)
+  // çerçeve kurulamazsa eski yol: oturum bayrağı + yenileme (iPad'de ses yeniden kilitlenir, rüya ışığa dokununca başlar)
+  try { sessionStorage.setItem('fezaIsikSec', String(+id)); } catch (e) {} try { const u = new URL(location.href); u.searchParams.delete('bolum'); u.hash = ''; location.replace(u.href); } catch (e) { location.reload(); }
 }
+// ── Raftan seçilen rüya: sayfa yenilenmeden, tam ekran çerçevede (iframe) ──
+// Neden: iPad Safari her yeni sayfada sesi yeniden kilitler. Rüya eskiden sayfa yenilenerek açıldığı için oyun ilk dokunuşa kadar
+// karanlıkta parlayan bir ışık gösterip beklerdi (omKilitBekle; yoksa Pırıl'ın açılış sözü sessizlikte kaybolurdu).
+// Şimdi rüya bu sayfanın üstünde, kendi taze ortamında (index.html?bolum=N&raf) açılır; her rüya yine yükleme anında BOLUM_NO'ya
+// bağlı kalır. Sesini ise kavanoza dokunurken açılmış BU sayfanın AudioContext'inden çalar (muzik.js omRuyaSesi'ni sorar): kilit yok.
+// Çerçeve açıkken bu sayfa çizmez, müziği susar, büyük resimlerini bırakır; rüya "odaya dön" deyince çerçeve kapanır, raf geri gelir.
+let omRuya = null;   // açık çerçeve: { cer, kopru, id, bekleme }
+const OM_RUYA_YUKLEME_MS = 25000;
+function omRuyaAc(id) {
+  let cer;
+  try {
+    const u = new URL(location.href); u.hash = '';
+    u.searchParams.delete('atla'); u.searchParams.set('bolum', String(id)); u.searchParams.set('raf', '');
+    cer = document.createElement('iframe');
+    cer.id = 'ruya-cerceve'; cer.title = 'Rüya';
+    cer.setAttribute('allow', 'autoplay; fullscreen'); cer.setAttribute('scrolling', 'no');
+    cer.style.cssText = 'position:fixed;left:0;top:0;right:0;bottom:0;width:100%;height:100%;border:0;margin:0;padding:0;display:block;z-index:20;background:#050a18;touch-action:none';
+    cer.src = u.href.replace(/=(&|$)/g, '$1');
+  } catch (e) { omHataBildir('ruyaAc', e); return false; }
+  const ruya = { cer, kopru: null, id, bekleme: 0 };
+  omRuya = ruya;
+  const yuklenemedi = () => { if (omRuya === ruya) omRuyaKapat(); };
+  ruya.bekleme = setTimeout(yuklenemedi, OM_RUYA_YUKLEME_MS);
+  cer.addEventListener('error', yuklenemedi, { once: true });
+  // Ses bağlamı kavanoz dokunuşunda (pointerup/touchend, omSesAc) açıldı; yine de yoksa şimdi kurulur ki rüya kendi kilitli
+  // bağlamını açmasın (çerçevedeki ilk dokunuş bu bağlamı uyandırır).
+  if (!SESSIZ && typeof AU !== 'undefined' && AU && typeof AU.start === 'function' && !(AU.baglam && AU.baglam())) { try { AU.start(); } catch (e) { omHataBildir('AU.start', e); } }
+  // raf sayfası uyur: 'durum' olayı YAYILMAZ (ses önbelleği kurulmasın); klavye, raf sorusu ve zamanlayıcılar raf sanmasın
+  DURUM = 'ruya'; omHepsiniBirak();
+  if (typeof AU !== 'undefined' && AU && AU.bekle) { try { AU.bekle(true); } catch (e) { omHataBildir('AU.bekle', e); } }
+  if (typeof shGeceBirak === 'function') { try { shGeceBirak(); } catch (e) {} }   // oda önbellekleri (iPad'de ≈67 MB) rüyaya kalsın
+  try { cv.width = cv.height = 1; } catch (e) {}   // tuval belleği de (dönüşte resize() eski boyutuna getirir)
+  cer.addEventListener('load', () => { try { cer.focus(); cer.contentWindow.focus(); } catch (_) {} });   // klavye çerçeveye
+  document.body.appendChild(cer);
+  return true;
+}
+function omRuyaKapat() {
+  const R = omRuya; if (!R) return;
+  omRuya = null;
+  clearTimeout(R.bekleme);
+  try { const w = R.cer.contentWindow; if (w && typeof w.omRuyaBirak === 'function') w.omRuyaBirak(); } catch (_) {}   // ödünç bağlamdaki rüya sesleri susar
+  if (R.kopru) { const k = R.kopru; try { k.gain.setTargetAtTime(0, k.context.currentTime, 0.03); } catch (_) {} setTimeout(() => { try { k.disconnect(); } catch (_) {} }, 250); }
+  try { R.cer.remove(); } catch (_) {}
+  DURUM = 'baslik';
+  try { resize(); } catch (e) { omHataBildir('resize', e); }
+  omDuraklat();
+  if (typeof AU !== 'undefined' && AU && AU.bekle) { try { AU.bekle(false); } catch (e) { omHataBildir('AU.bekle', e); } }
+  if (typeof SAHNE !== 'undefined' && SAHNE && typeof SAHNE.secim === 'function') omSecimBaslat();   // raf baştan, biten rüya işaretli
+  OLAY.emit('rafaDonus');   // ses.js: "Bu gece nereye gidelim?" bir kez daha
+  try { window.focus(); } catch (_) {}
+}
+// Çerçevedeki rüyanın ses motoru (muzik.js) sorar: dokunuşla açılmış bağlam + o rüyaya ait çıkış. Her yeni rüya sayfası (çerçeve
+// kendini yenilerse de) yeni bir çıkış alır; eskisi kesilir: yarım kalan çizgeden ses sızmaz.
+function omRuyaSesi() {
+  const R = omRuya, ac = typeof AU !== 'undefined' && AU && AU.baglam ? AU.baglam() : null;
+  if (!R || !ac || ac.state === 'closed') return null;
+  try {
+    if (R.kopru) { try { R.kopru.disconnect(); } catch (_) {} }
+    R.kopru = ac.createGain(); R.kopru.connect(ac.destination);
+    if (ac.state !== 'running' && ac.resume) ac.resume().catch(() => {});
+  } catch (e) { return null; }
+  return { ac, hedef: R.kopru };
+}
+// Çerçevedeki rüya sorar: bu sayfanın güvenli alan payları (CSS px)
+function omGuvenliPay() {
+  try {
+    let d = document.getElementById('omGuvenliPay');
+    if (!d) {
+      d = document.createElement('div'); d.id = 'omGuvenliPay';
+      d.style.cssText = 'position:fixed;left:0;top:0;width:0;height:0;visibility:hidden;pointer-events:none;' +
+        'padding:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px)';
+      document.body.appendChild(d);
+    }
+    const cs = getComputedStyle(d);
+    return { ust: parseFloat(cs.paddingTop) || 0, sag: parseFloat(cs.paddingRight) || 0, alt: parseFloat(cs.paddingBottom) || 0, sol: parseFloat(cs.paddingLeft) || 0 };
+  } catch (_) { return null; }
+}
+// Rüya "odaya dön" der (sonuç kartı ya da geri düğmesi, arayuz.js odayaDon): çerçeve kapanır
+addEventListener('message', e => {
+  const R = omRuya;
+  if (!R || e.source !== R.cer.contentWindow || !e.data) return;
+  if (e.data.fezaRuya === 'hazir' && e.data.bolum === R.id) {
+    clearTimeout(R.bekleme);
+    R.bekleme = 0;
+  } else if (e.data.fezaRuya === 'kapat') omRuyaKapat();
+});
+// Çerçevedeki rüya tarafı: raf sayfasına haber ver (arayuz.js odayaDon çağırır). Döner: haber verildi mi
+function omRafaDon() {
+  if (!omRafCerceve) return false;
+  try { window.parent.postMessage({ fezaRuya: 'kapat' }, '*'); return true; } catch (e) { return false; }
+}
+// Raf sayfası çerçeveyi kaldırmadan önce çağırır (AU bir const: pencere üzerinden görünmez, bu işlev görünür)
+function omRuyaBirak() { if (typeof AU !== 'undefined' && AU && typeof AU.birak === 'function') AU.birak(); }
 // Bölüm 1 sonu (Tur 3: "her gece başka bir rüya"): Işık Ağacı yandı → kısa kutlama (ışık küreleri göğe yükselir) → sabah finali.
 // Bölüm geçişi/yeniden yükleme yok; sonuç kartından "odaya dön" ile seçim ekranına dönülür.
 function omBolumGecisi(o) {
@@ -2084,7 +2223,7 @@ function omDevamGirisi() {
   P.kilit = 0; P.buf = 0; omHepsiniBirak();
   if (BOLUM_NO > 1) {
     OLAY.emit('bolum' + BOLUM_NO + 'Basla');
-    omZamanla(0.25, () => { if (DURUM === 'oyun' && typeof SES !== 'undefined' && SES && SES.soyle) { try { SES.soyle(BOLUM_NO === 16 ? 'p_dost1' : BOLUM_NO === 15 ? 'p_yn_giris' : BOLUM_NO === 14 ? 'p_uz_giris' : BOLUM_NO === 12 ? 'p_q_giris' : BOLUM_NO === 11 ? 'p_s_giris' : BOLUM_NO === 9 ? 'p_e_giris' : BOLUM_NO === 8 ? 'p_c_giris' : BOLUM_NO === 7 ? 'p_k_giris' : BOLUM_NO === 5 ? 'p_v_giris' : BOLUM_NO === 4 ? 'p_i_giris' : 'p_b_giris'); } catch (e) { omHataBildir('p_giris', e); } } });
+    omZamanla(0.25, () => { if (DURUM === 'oyun' && typeof SES !== 'undefined' && SES && SES.soyle) { try { SES.soyle(BOLUM_NO === 16 ? 'p_mt_giris' : BOLUM_NO === 15 ? 'p_yn_giris' : BOLUM_NO === 14 ? 'p_uz_giris' : BOLUM_NO === 12 ? 'p_q_giris' : BOLUM_NO === 11 ? 'p_s_giris' : BOLUM_NO === 9 ? 'p_e_giris' : BOLUM_NO === 8 ? 'p_c_giris' : BOLUM_NO === 7 ? 'p_k_giris' : BOLUM_NO === 5 ? 'p_v_giris' : BOLUM_NO === 4 ? 'p_i_giris' : 'p_b_giris'); } catch (e) { omHataBildir('p_giris', e); } } });
   }
   OLAY.emit('gecisAsama', { ad: 'oyun', bolum: BOLUM_NO, dogrudan: true });
   if (BOLUM_NO === 4) omZamanla(8, () => { if (DURUM === 'oyun' && typeof SES !== 'undefined' && SES.soyle) SES.soyle('p_i_yuz', { oncelik: 3 }); });
@@ -2146,7 +2285,13 @@ function frame(ms) {
   const SH = typeof SAHNE !== 'undefined' && SAHNE ? SAHNE : null;
   if (SH && typeof SH.tamEkran === 'function') { try { sahneTam = !!SH.tamEkran(); } catch (e) { omHata('SAHNE.tamEkran', e); sahneOk = false; } }
   if (sahneTam) omYatakIsit(SH, t);
-  if (!sahneTam) {
+  const yunGirisi = BOLUM_NO === 15 && DURUM === 'giris' && typeof window.dn15GirisIsit === 'function';
+  if (yunGirisi && !omYunGirisIsindi) {
+    try { omYunGirisIsindi = window.dn15GirisIsit(); }
+    catch (e) { omYunGirisIsindi = true; omHataBildir('dn15GirisIsit', e); }
+  }
+  const yunPerdeAltinda = yunGirisi && !omYunGirisIsindi && omPerde.a > 0.97;
+  if (!sahneTam && !yunPerdeAltinda) {
     omCagir('drawBackground', omDr('Background'), t);
     omCagir('drawMotes1', omDr('Motes'), t, 0, 0.75);
     omCagir('drawWorld', omDr('World'), t);
@@ -2205,6 +2350,7 @@ function omLimGuncelle(d) {
 }
 function omDongu(ms) {
   requestAnimationFrame(omDongu);   // önce sıradaki kare: ne olursa olsun döngü durmaz
+  if (omRuya) return;   // rüya çerçevede oynarken raf sayfası hiç çizmez (işlemci ve pil rüyaya kalsın)
   const L = omLim, d = L.son < 0 ? 1000 / 60 : ms - L.son; L.son = ms;
   if (d > 0 && d < 250 && !document.hidden) omLimGuncelle(d);
   if (L.mod === 2) {   // 120 Hz: son çizilen kareden bu yana ≥ hedef − yarım yenileme geçtiyse çiz. Parite sayacı geç gelen bir
@@ -2242,3 +2388,6 @@ if (secimGecerli && baglantiSecimi === null && BOLUM_NO > 1) {
 }
 if (omOtoBasla) begin();
 else if (typeof SAHNE !== 'undefined' && SAHNE && typeof SAHNE.secim === 'function') omSecimBaslat();   // başlık = yatak başı seçim sahnesi
+if (omRafCerceve) {
+  try { window.parent.postMessage({ fezaRuya: 'hazir', bolum: BOLUM_NO }, '*'); } catch (_) {}
+}

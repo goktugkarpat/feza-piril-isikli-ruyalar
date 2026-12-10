@@ -110,7 +110,7 @@ Voice lines carrying this story: `p_uyan`, `p_uyuyor`, `p_uyandi`, `p_buyuk`, `p
 
 ## Rüya seçimi ve bölüm kimlikleri
 
-Rafın sunduğu rüyaların kalıcı kimlikleri `index.html` içindeki `BOLUM_SECENEKLERI` dizisinde tanımlanır. Raftaki sıra değişse de kayıtlar ve doğrudan bağlantılar aynı kimliği kullanır. Seçim odası ilk bölümün haritasıyla açılır. Diğer bir kavanoza dokunulunca seçilen kimlik `fezaIsikSec` ile aktarılır ve ilgili bölüm yüklenir. Rüya sonunda `fezaIsikTamam` kaydı güncellenir. Artık sunulmayan bir kimliğe ait bağlantı seçim odasını açar.
+Rafın sunduğu rüyaların kalıcı kimlikleri `index.html` içindeki `BOLUM_SECENEKLERI` dizisinde tanımlanır. Raftaki sıra değişse de kayıtlar ve doğrudan bağlantılar aynı kimliği kullanır. Seçim odası ilk bölümün haritasıyla açılır. Diğer bir kavanoza dokunulunca rüya sayfa yenilenmeden, üstte tam ekran bir çerçevede (`index.html?bolum=N&raf`, `oyun.js` `omRuyaAc`) yüklenir ve raf sayfasının açık ses bağlamını kullanır; çerçeve kurulamazsa yedek yol `fezaIsikSec` + yenilemedir. Rüya sonunda `fezaIsikTamam` kaydı güncellenir. Artık sunulmayan bir kimliğe ait bağlantı seçim odasını açar.
 
 Bulut Ülkesi örneği için [bölüm sözleşmesine](BOLUM3.md) bakın. Bölümü doğrudan denemek için `?sessiz&atla&bolum=3` kullanılır.
 

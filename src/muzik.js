@@ -98,6 +98,10 @@
 const AU = (() => {
   // ───────────────────────── temel ─────────────────────────
   let ac = null, test = null, sessizDeneme = false;
+  // Raftan çerçevede (iframe) açılan rüya, raf sayfasının dokunuşla açılmış bağlamını ödünç alır (odunc; iPad yeni sayfada sesi
+  // yeniden kilitler). cikisHedef: o rüyaya ait çıkış (raf sayfası kapatınca keser). kalicilar: hiç durmayan kaynaklar (birak() durdurur).
+  let odunc = false, cikisHedef = null, birakildi = false, bekleme = false, bekleZ = 0, tickZ = 0;
+  const kalicilar = [], kalici = s => { kalicilar.push(s); return s; };
   let cikis, limit, master, muzikG, kisG, kisEQ, sfxG, sesG, sahneG, sahneHam, rev, revMuzik, revSfx, revSfxCok, dly, dlyGiris;
   let gurBuf = null, ruzgarG = null, ruzgarBP = null, yalaG = null, karG = null, suG = null;
   const B = {};                 // müzik katmanı otobüsleri
@@ -855,7 +859,7 @@ const AU = (() => {
   // ───────────────────────── kalıcı sesler: yaylılar + koro ─────────────────────────
   const tel = [], koro = [], kForm = [];   // kForm: [kazanç düğümü, düzey, 1=aa / 2=oo]
   function kaliciKur() {
-    const lfo = ac.createOscillator(); lfo.frequency.value = 4.6; lfo.start();
+    const lfo = ac.createOscillator(); lfo.frequency.value = 4.6; kalici(lfo).start();
     const lfoTel = kazanc(5, null), lfoKoro = kazanc(9, null); lfo.connect(lfoTel); lfo.connect(lfoKoro);
     const telLP = suzgec('lowpass', 1500, 0.5, B.tel);
     B.telLP = telLP;
@@ -864,7 +868,7 @@ const AU = (() => {
       const v = { n, o: [] };
       for (const det of [-7, 8]) {
         const o = ac.createOscillator(); o.type = 'sawtooth'; o.frequency.value = NOTE(n); o.detune.value = det;
-        lfoTel.connect(o.detune); o.connect(panla(telHP, (i - 1.5) * 0.25 + det / 40)); o.start(); v.o.push(o);
+        lfoTel.connect(o.detune); o.connect(panla(telHP, (i - 1.5) * 0.25 + det / 40)); kalici(o).start(); v.o.push(o);
       }
       tel.push(v);
     });
@@ -877,7 +881,7 @@ const AU = (() => {
       const v = { n, o: [] };
       for (const det of [-11, 10]) {
         const o = ac.createOscillator(); o.type = 'sawtooth'; o.frequency.value = NOTE(n); o.detune.value = det;
-        lfoKoro.connect(o.detune); o.connect(panla(kIn, (i - 1) * 0.5)); o.start(); v.o.push(o);
+        lfoKoro.connect(o.detune); o.connect(panla(kIn, (i - 1) * 0.5)); kalici(o).start(); v.o.push(o);
       }
       koro.push(v);
     });
@@ -6942,7 +6946,7 @@ const AU = (() => {
   function tick() {
     // Otomatik oynatma engelindeyken ses saati durur. Burada önceden ölçü
     // planlamak, dokunuştan sonra bitmiş başlık/uyku sahnesini çaldırırdı.
-    if (!ac || (!test && ac.state !== 'running')) return;
+    if (!ac || (!test && (ac.state !== 'running' || bekleme || birakildi))) return;   // bekleme: raf sayfası, rüya çerçevede oynarken susar
     const t = zaman();
     const d = okuFn();
     d0 = d;
@@ -7000,7 +7004,7 @@ const AU = (() => {
     limit = ac.createDynamicsCompressor();
     limit.threshold.value = -4; limit.knee.value = 2; limit.ratio.value = 20; limit.attack.value = 0.002; limit.release.value = 0.18;
     master = ac.createGain(); master.gain.value = 0.9;
-    master.connect(limit); limit.connect(cikis); cikis.connect(ac.destination);
+    master.connect(limit); limit.connect(cikis); cikis.connect(cikisHedef || ac.destination);
     // müzik: katmanlar → yapıştırıcı kompresör → kısma (konuşma) → master
     muzikG = ac.createGain(); muzikG.gain.value = 0.8;
     const yap = ac.createDynamicsCompressor(); yap.threshold.value = -20; yap.ratio.value = 2.5; yap.attack.value = 0.02; yap.release.value = 0.3; yap.knee.value = 8;
@@ -7043,14 +7047,14 @@ const AU = (() => {
     // rüzgâr
     const ns = ac.createBufferSource(); ns.buffer = gurBuf; ns.loop = true;
     ruzgarBP = suzgec('bandpass', 500, 0.7, null); ruzgarG = kazanc(0.0, null);
-    const lfo = ac.createOscillator(); lfo.frequency.value = 0.07; const lg = kazanc(300, ruzgarBP.frequency); lfo.connect(lg); lfo.start();
-    ns.connect(ruzgarBP); ruzgarBP.connect(ruzgarG); ruzgarG.connect(muzikG); ns.start();
+    const lfo = ac.createOscillator(); lfo.frequency.value = 0.07; const lg = kazanc(300, ruzgarBP.frequency); lfo.connect(lg); kalici(lfo).start();
+    ns.connect(ruzgarBP); ruzgarBP.connect(ruzgarG); ruzgarG.connect(muzikG); kalici(ns).start();
     // Bölüm 2 ortamı: gölün çok hafif yalaması (yavaşça kabarıp sönen yumuşak gürültü, iki LFO, stereo) – müziği örtmesin diye yalnız fon
     yalaG = kazanc(0, muzikG);
     [[0.13, 700, -0.5], [0.09, 520, 0.5]].forEach(([hz, fc, pn]) => {
       const sr2 = ac.createBufferSource(); sr2.buffer = gurBuf; sr2.loop = true; sr2.playbackRate.value = 0.9 + rnd() * 0.2;
       const lp = suzgec('lowpass', fc, 0.6, null), am = kazanc(0.5, null), lf = ac.createOscillator(); lf.frequency.value = hz;
-      const lg = kazanc(0.5, am.gain); lf.connect(lg); lf.start(); sr2.connect(lp); lp.connect(am); am.connect(panla(yalaG, pn)); sr2.start(0, rnd());
+      const lg = kazanc(0.5, am.gain); lf.connect(lg); kalici(lf).start(); sr2.connect(lp); lp.connect(am); am.connect(panla(yalaG, pn)); kalici(sr2).start(0, rnd());
     });
     // Bölüm 7 ortamı: karın çok hafif hışırtısı (tiz, yavaşça kabarıp sönen gürültü, iki LFO) – yalnız fon
     if (bolum7()) {
@@ -7058,7 +7062,7 @@ const AU = (() => {
       [[0.17, -0.45, 0.82], [0.12, 0.45, 0.71]].forEach(([hz, pn, hiz]) => {
         const kr = ac.createBufferSource(); kr.buffer = gurBuf; kr.loop = true; kr.playbackRate.value = hiz;
         const hp = suzgec('highpass', 3600, 0.5, null), lp = suzgec('lowpass', 8500, 0.5, null), am = kazanc(0.55, null), lf = ac.createOscillator(); lf.frequency.value = hz;
-        lf.connect(kazanc(0.45, am.gain)); lf.start(); kr.connect(hp); hp.connect(lp); lp.connect(am); am.connect(panla(karG, pn)); kr.start(0, hiz);
+        lf.connect(kazanc(0.45, am.gain)); kalici(lf).start(); kr.connect(hp); hp.connect(lp); lp.connect(am); am.connect(panla(karG, pn)); kalici(kr).start(0, hiz);
       });
     }
     // Bölüm 9 ortamı: şelale perdesi (yumuşak, alçak süzgeçli gürültü + incecik su tozu, yavaşça kabarıp sönen iki LFO) – yalnız fon
@@ -7067,7 +7071,7 @@ const AU = (() => {
       [[0.21, -0.5, 0.93, 'lowpass', 1300, 0.6], [0.16, 0.5, 1.07, 'bandpass', 2400, 0.25]].forEach(([hz, pn, hiz, tip, fc, gv]) => {
         const sr3 = ac.createBufferSource(); sr3.buffer = gurBuf; sr3.loop = true; sr3.playbackRate.value = hiz;
         const fl = suzgec(tip, fc, tip === 'bandpass' ? 0.9 : 0.5, null), am = kazanc(gv, null), lf = ac.createOscillator(); lf.frequency.value = hz;
-        lf.connect(kazanc(gv * 0.35, am.gain)); lf.start(); sr3.connect(fl); fl.connect(am); am.connect(panla(suG, pn)); sr3.start(0, hiz);
+        lf.connect(kazanc(gv * 0.35, am.gain)); kalici(lf).start(); sr3.connect(fl); fl.connect(am); am.connect(panla(suG, pn)); kalici(sr3).start(0, hiz);
       });
     }
     kaliciKur();
@@ -7090,7 +7094,7 @@ const AU = (() => {
   }
   function uyandir() {
     const a = ac;
-    if (!a || test || document.hidden || a.state === 'closed') return;
+    if (!a || test || birakildi || document.hidden || a.state === 'closed') return;
     if (a.state === 'running') { sesDurumuBildir(); return; }
     // İlk otomatik açılışta resume bekleyebilir: sonraki gerçek dokunuşta
     // yeniden çağırmak gerekir. Bekleyen Promise, dokunuşun önünü kesmesin.
@@ -7099,9 +7103,52 @@ const AU = (() => {
     sesDurumuBildir();
   }
   function uyut() {
-    if (!ac || test || ac.state === 'closed') return;
+    if (!ac || test || odunc || ac.state === 'closed') return;   // ödünç bağlamı raf sayfası uyutur/uyandırır (görünürlük ortak)
     try { const p = ac.suspend && ac.suspend(); if (p && p.catch) p.catch(() => {}); } catch (_) {}
     sesDurumuBildir();
+  }
+  // Raf sayfası: rüya çerçevede oynarken bu motor susar ve çizgesini çıkıştan ayırır (sessiz katmanlar da işlemci harcamasın).
+  // Bağlam askıya alınmaz: rüya onu ödünç kullanıyor. bekle(false): müzik yumuşakça geri gelir.
+  function bekle(v) {
+    v = !!v; if (v === bekleme) return;
+    bekleme = v;
+    if (!ac || test) return;
+    clearTimeout(bekleZ);
+    try {
+      const t = zaman(), g = cikis.gain;
+      g.cancelScheduledValues(t);
+      if (v) { g.setValueAtTime(Math.max(0.0001, g.value), t); g.exponentialRampToValueAtTime(0.0001, t + 0.25); }
+      else {
+        try { cikis.disconnect(); } catch (_) {}
+        cikis.connect(cikisHedef || ac.destination);
+        g.setValueAtTime(0.0001, t); if (!sessizDeneme) g.exponentialRampToValueAtTime(1, t + 1.5);
+        sonrakiCubuk = t + 0.25;
+      }
+    } catch (_) {}
+    if (v) bekleZ = setTimeout(() => { if (bekleme) { try { cikis.disconnect(); } catch (_) {} } }, 320);
+    else uyandir();
+  }
+  // Çerçevedeki rüya kapanırken (raf sayfası çağırır; sayfa boşaltılırken kendisi): ödünç bağlamdaki bütün sesleri durdurur ve
+  // çizgeyi bırakır. Hiç durmayan kaynaklar (rüzgâr, yaylılar...) durdurulmazsa bütün çizge bağlamda sonsuza dek yaşardı.
+  function birak() {
+    if (!ac || test || birakildi) return;
+    birakildi = true;
+    clearInterval(tickZ);
+    for (const s of kalicilar) { try { s.stop(); } catch (_) {} }
+    kalicilar.length = 0;
+    try { if (ac.removeEventListener) ac.removeEventListener('statechange', sesDurumuBildir); } catch (_) {}
+    try { cikis.disconnect(); } catch (_) {}
+    if (!odunc) { try { ac.close(); } catch (_) {} }   // kendi bağlamıysa kapat
+  }
+  // Raftan çerçevede açılan rüya: raf sayfasının dokunuşla açılmış bağlamı + bu rüyaya ait çıkış (oyun.js omRuyaSesi). Farklı köken
+  // (file://) ya da tek başına açılmış sayfada yok: o zaman kendi bağlamı kurulur.
+  function ustSes() {
+    try {
+      const u = window.parent;
+      if (!u || u === window || typeof u.omRuyaSesi !== 'function') return null;
+      const s = u.omRuyaSesi();
+      return s && s.ac && s.hedef && s.ac.state !== 'closed' ? s : null;
+    } catch (_) { return null; }
   }
   function start() {
     // ?sessiz&sesdene: motor çalışır ama çıkış tamamen kapalı (sessiz deneme)
@@ -7112,17 +7159,19 @@ const AU = (() => {
     // iPad: sessiz anahtarı açıkken de çalsın (iOS 17+: medya oturumu 'playback')
     try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch (e) {}
     let ctx;
-    try { ctx = new (window.AudioContext || window.webkitAudioContext)({ latencyHint: 'interactive' }); } catch (e) { return; }
+    const ust = ustSes();   // raftan çerçevede açılan rüya: kavanoza dokunurken açılmış bağlam ödünç (yeni sayfanın ses kilidi yok)
+    if (ust) { ctx = ust.ac; cikisHedef = ust.hedef; odunc = true; }
+    else { try { ctx = new (window.AudioContext || window.webkitAudioContext)({ latencyHint: 'interactive' }); } catch (e) { return; } }
     kur(ctx);
     ninniSur();
     if (typeof DURUM !== 'undefined') durumDegisti(DURUM);
-    setInterval(tick, 80); tick();
+    tickZ = setInterval(tick, 80); tick();
     requestAnimationFrame(adimDongu);
     // Capture: mini oyun canvas olayını durdursa da gerçek dokunuş sesi açar.
     // iPad'de parmak kalkışı da ayrı bir geçerli kullanıcı hareketidir.
     for (const ev of ['pointerdown', 'pointerup', 'touchstart', 'touchend', 'keydown']) addEventListener(ev, uyandir, { passive: true, capture: true });
     document.addEventListener('visibilitychange', () => { if (document.hidden) uyut(); else uyandir(); });
-    addEventListener('pagehide', uyut); addEventListener('pageshow', uyandir);
+    addEventListener('pagehide', e => { if (odunc && !(e && e.persisted)) birak(); else uyut(); }); addEventListener('pageshow', uyandir);   // ödünç: çerçeve boşalırken sesler durur
     if (ac.addEventListener) ac.addEventListener('statechange', sesDurumuBildir);
     uyandir();
   }
@@ -7178,6 +7227,7 @@ const AU = (() => {
 
   return {
     start, sfx,
+    bekle, birak, get odunc() { return odunc; },   // raftan çerçevede açılan rüya (oyun.js omRuyaAc / omRuyaKapat)
     muzik(m) { zorlaMod = m || null; if (m) { if (m === 'final') finaleGir(); else mod = m; } },
     baglam: () => (ac && !test ? ac : null),
     sesCikis: () => sesG,

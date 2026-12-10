@@ -500,7 +500,127 @@ const SES = (() => {
     "p_yn_kopru2": "Bir yumak daha! Hadi it bakalım.",
     "p_yn_kopru_bilbo": "Bak bak, Bilbo da yardım ediyor!",
     "p_yn_final_tamam": "Battaniye bitti! Ne kadar sıcacık.",
-    "p_yn_final_sevgi": "İyi geceler Feza. Babaanne seni çok seviyor."
+    "p_yn_final_sevgi": "İyi geceler Feza. Babaanne seni çok seviyor.",
+    "p_yn_balon_halka": "Balonu halkanın içinden geçir!",
+    "p_yn_balon_ruzgar": "Rüzgâr geldi! Sıkı tutun!",
+    "p_yn_balon_bilbo": "Bilbo ponponu ağzıyla yakaladı!",
+    "p_yn_balon_kuzu": "Bulutun üstünde bir kuzu uyuyor!",
+    "p_yn_bilbo_dugum": "Düğümlere yürü, pıt pıt çözülsün!",
+    "p_yn_bilbo_guclu": "Kuvvetli at, uzağa gitsin!",
+    "p_yn_bilbo_cek": "Yumağı çek! Bilbo bırakmıyor!",
+    "p_yn_bilbo_terlik": "Bilbo yumak yerine terlik getirdi!",
+    "p_yn_cicek_zipla": "Zıpla! Çiçekler patlayarak açılsın!",
+    "p_yn_cicek_dinle": "Önce dinle, sonra sen çal!",
+    "p_yn_cicek_trambolin": "Kocaman çiçeğin üstüne zıpla!",
+    "p_yn_cicek_kus": "Minik kuş çiçeğe polen götürüyor.",
+    "p_yn_cicek_hapsu": "Çok yaşa, Bilbo!",
+    "p_yn_final_getir": "Bilbo da bir kare getirdi!",
+    "p_yn_final_opucuk": "Babaanneye öpücük gönder. Ona dokun!",
+    "p_yn_final_yildiz": "Yıldızlara dokun, iple birleştir!",
+    "p_yn_kaydirak_tekrar": "Ponpona bas, bir daha kay!",
+    "p_yn_kaydirak_takla": "Tümsekte dokun, takla at!",
+    "p_yn_kopru_hizli": "Yumağa dokun, daha hızlı örülsün!",
+    "p_yn_kopru_kacti": "Hoppala, yumak kaçıyor! Peşinden!",
+    "p_yn_kopru_file": "Ortadaki fileye zıpla, hop hop!",
+    "p_yn_kopru_zipla": "Köprüde zıpla, bak ne oluyor!",
+    "p_yn_kuzu_gidik": "Kuzu gıdıklanıyor! Ne komik!",
+    "p_yn_kuzu_saklan": "Bir kuzu saklandı. Nerede acaba?",
+    "p_yn_kuzu_bere": "Babaanne kuzuya bere ördü!",
+    "p_yn_kuzu_zipla": "Sen zıplayınca kuzular da zıplıyor!",
+    "p_yn_kuzu_atla": "Hoppala! Kuzu hepimizin üstünden atladı!",
+    "p_yn_kuzu_yastik": "Yün yığınına zıpla, pof pof!",
+    "p_yn_ovgu1": "Ne güzel oldu!",
+    "p_yn_ovgu2": "Vay be, harika!",
+    "p_yn_ovgu3": "Babaanne çok sevindi!",
+    "p_yn_ovgu4": "Bilbo da bayıldı!",
+    "p_yn_tren": "Ponpon treni! Çuf çuf, sepete!",
+    "p_yn_sapka": "Yumak şapka oldu! Ne komik!",
+    "p_yn_kalp": "Babaanne ipten kalp ördü!",
+    "p_yn_yelek_zipla": "Zıpla, kafanla yumağa dokun!",
+    "p_yn_yelek_sus": "Yeleğine bir süs seç. Zıpla ya da dokun!",
+    "p_yn_yelek_birlikte": "Babaanneye dokun, birlikte örelim!",
+    "p_yn_yelek_bilbo": "Bilbo yumağı kaptı! Babaanne geri aldı.",
+    "p_mt_uyku": "Bu gece rüyamızda Babaannenin mutfağına gidiyoruz!",
+    "p_mt_giris": "Günaydın Feza! Babaanne kahvaltı hazırlıyor. Hadi, sepeti birlikte dolduralım!",
+    "p_mt_kucul": "Vay! Minicik olduk! Bahçe kocaman bir orman gibi.",
+    "p_mt_tarif": "Babaannenin kartına bak. Maydanoz, domates, yumurta ve un lazım.",
+    "p_mt_maydanoz": "Maydanoz en yukarıda. Raflara zıpla!",
+    "p_mt_domates": "Zıpla, domatese kafanla dokun!",
+    "p_mt_kabak": "Kabaklar davul gibi! Üstlerinde zıpla.",
+    "p_mt_havuc": "Kocaman bir havuç! Hep birlikte çekelim. Ekrana dokun, çek!",
+    "p_mt_havuc_pat": "Çıktı! Hepimiz yuvarlandık!",
+    "p_mt_civciv": "Civcivler acıkmış. Yem torbasına dokun!",
+    "p_mt_tavuk": "Tavuk yukarıda, tünekte. Yanına zıpla ya da ona dokun!",
+    "p_mt_civciv_cikti": "Yumurtadan bir civciv çıktı! Başında kabuk şapka var.",
+    "p_mt_yumurta": "Yumurta sepete yuvarlandı!",
+    "p_mt_saman": "Samanın üstüne atla. Hiç acımaz, yumuşacık!",
+    "p_mt_corap": "Çoraplar teleferik olmuş! Büyük çoraba bin.",
+    "p_mt_corap_kay": "Ekrana dokun, çorap hoplasın!",
+    "p_mt_patik": "Babaanne sana patik örmüş! Ayağına geçti.",
+    "p_mt_kopuk": "Köpük balonlarına bin, yukarı çıkalım!",
+    "p_mt_kiler": "Burası kiler. Un çuvalına zıpla!",
+    "p_mt_terazi": "Teraziye zıpla, bak ne olacak!",
+    "p_mt_un_al": "Babaanne una bulandı! Ne komik!",
+    "p_mt_kavanoz": "Kavanoz kapakları şarkı söylüyor. Üstlerine bas!",
+    "p_mt_katik": "Reçel, zeytin ve peynir sepete hopladı!",
+    "p_mt_tepsi": "Tepsiye bin, yukarı çıkalım!",
+    "p_mt_bal": "Bal kavanozunu buldun!",
+    "p_mt_koltuk": "Minderde zıpla, koltuğun tepesine çık!",
+    "p_mt_ip": "İpin üstünde yürü. Her adım bir nota!",
+    "p_mt_yumak": "Bilbo yumağı kaptı! İpin peşinden git.",
+    "p_mt_perde": "Perdenin altında bir kuyruk var! Dokun bakalım.",
+    "p_mt_bere": "Babaanne Bilbo'ya bere ördü!",
+    "p_mt_onluk": "Önlüğünü giydin! Şimdi mutfağa.",
+    "p_mt_buyu": "Kapıdan geçince yine büyüyoruz!",
+    "p_mt_uyan": "Mutfak uyandı! Tencere kapaklarında zıpla.",
+    "p_mt_kepce": "Kepçeye bin, yukarı çıkalım!",
+    "p_mt_kalip": "Kalp kalıbını buldun! Pişi kalp olabilir.",
+    "p_mt_yumurta_kir": "Yumurtaya dokun, kâseye kıralım!",
+    "p_mt_yogur": "Hamuru parmağınla yoğur!",
+    "p_mt_kocaman": "Vay, kocaman bir köfte!",
+    "p_mt_bilbo_kofte": "Bilbo, köfte senin için değil!",
+    "p_mt_un": "Un torbasına dokun!",
+    "p_mt_ac": "Oklavayla hamuru aç!",
+    "p_mt_kalip_sec": "Bir kalıp seç, hamura bas!",
+    "p_mt_cevir": "Pişi kabardı! Dokun, ters çevir!",
+    "p_mt_ucti": "Hoppala, pişi uçtu!",
+    "p_mt_buhar": "Buhara dokun, bak ne oluyor!",
+    "p_mt_sofra": "Tabakları dolduralım! Herkesin tabağı resimli.",
+    "p_mt_yuz": "Tabaklara komik yüzler yapalım!",
+    "p_mt_katik_sec": "Son tabağa ne koyalım? Birini seç!",
+    "p_mt_saklambac": "Bilbo masanın altına saklandı!",
+    "p_mt_cay": "Çaydanlığa dokun, çay dolsun!",
+    "p_mt_kahvalti": "Kahvaltı hazır! Haydi terasa, sofraya!",
+    "p_mt_afiyet": "Afiyet olsun!",
+    "p_mt_cin": "Çay bardakları çın çın!",
+    "p_mt_sevgi": "Babaanne seni çok seviyor, Feza!",
+    "a_mt_final1": "O sabah Feza, Babaannesiyle kocaman bir kahvaltı hazırlamış.",
+    "p_mt_yardim1": "Yukarıya bak! Orada bir şey parlıyor.",
+    "p_mt_yardim2": "Dokunmayı dene, bak ne olacak!",
+    "p_mt_gul": "Çok komik oldu!",
+    "p_mt_davul": "Kabak davulunu çaldın! Babaanne de alkışlıyor.",
+    "p_mt_aycicek": "Ayçiçeği sana gülümsedi! Uzakta Babaannenin evi görünüyor.",
+    "p_mt_serce": "Serçe sana bir tüy bıraktı!",
+    "p_mt_koro": "Tencereler hep birlikte şarkı söylüyor!",
+    "p_mt_hapsu": "Çok yaşa, Feza!",
+    "p_mt_babaanne_dokun": "Babaanne sana gülümsüyor!",
+    "p_mt_bilbo_dokun": "Bilbo çok sevindi, kuyruğunu sallıyor!",
+    "p_mt_oklava": "Oklavaya bin, öbür rafa geçelim!",
+    "p_mt_kasik": "Kocaman tahta kaşıktan kaydık!",
+    "p_mt_tren": "Bilbo civcivleri sırtında taşıyor!",
+    "p_mt_bir": "Bir!",
+    "p_mt_iki": "İki!",
+    "p_mt_uc": "Üç köfte!",
+    "p_mt_yakaladi": "Babaanne pişiyi spatulayla yakaladı!",
+    "p_mt_buldum": "Buldum seni, Bilbo!",
+    "p_mt_tabak_gul": "Tabaklar bize gülümsüyor!",
+    "p_mt_sarki": "Duydun mu? Bu Babaannenin şarkısı!",
+    "p_mt_muzik": "Müzik kutusu Babaannenin şarkısını çalıyor!",
+    "p_mt_ov1": "Vay be, harikasın!",
+    "p_mt_ov2": "Ne güzel oldu!",
+    "p_mt_ov3": "Babaanne çok sevindi!",
+    "p_mt_ov4": "Bayıldım buna!",
+    "p_mt_ov5": "Ellerine sağlık!"
 }
   /*SESLER-SON*/;
   // B15 (Babaannemin Yün Ülkesi): durak dosyalarının eski/öneri adları → kayıtlı p_yn_ anahtarı.
@@ -532,7 +652,8 @@ const SES = (() => {
     k = sesTaban(k);
     if (anlatici(k)) return { oncelik: 3, acil: 0, omur: 1e9, konu: null };
     if (/^(p|an)_uz_/.test(k)) return { oncelik: 2, acil: 1, omur: 18, konu: null };
-    if (/^p_yn_/.test(k)) return { oncelik: 2, acil: 1, omur: 14, konu: null };   // B15 Yün Ülkesi: durak talimatı/yardım/sevinç
+    if (/^p_(?:yn_ovgu|mt_ov)[1-5]$/.test(k)) return { oncelik: 0, acil: 0, omur: 2.5, konu: null };
+    if (/^p_(?:yn|mt)_/.test(k)) return { oncelik: 2, acil: 1, omur: 14, konu: null };   // Yün Ülkesi ve Babaannemin Mutfağı
     if (k === 'p_q_ekmek') return { oncelik: 2, acil: 1, omur: 14, konu: null };
     if (ovguMu(k)) return { oncelik: 0, acil: 0, omur: 1.5, konu: null };
     if (k === 'p_yol') return { oncelik: 1, acil: 0, omur: 3, konu: null };
@@ -746,7 +867,7 @@ const SES = (() => {
     if (sesEskidi[sesTaban(s.k)]) return 'olay eskitti';
     const durum = typeof DURUM !== 'undefined' ? DURUM : 'oyun';
     if (s.k === 'p_secim' && durum !== 'baslik') return 'seçim bitti';
-    if (/^(a_giris\d|p_(?:[ybivfkcesq]|uz|yn)_uyku)$/.test(s.k) && durum !== 'giris') return 'uyku sahnesi bitti';
+    if (/^(a_giris\d|p_(?:[ybivfkcesq]|uz|yn|mt)_uyku)$/.test(s.k) && durum !== 'giris') return 'uyku sahnesi bitti';
     if (/^(?:p|an|a)_uz_/.test(s.k) || s.k === 'p_q_ekmek') {
       if (!window.SES14 || !SES14.gecerli(s.k, s.o)) return 'yeni rüya konusu bitti';
     }
@@ -823,8 +944,8 @@ const SES = (() => {
   }
   function sesOnceden() {     // cümleleri boşta önceden çöz (ilk konuşmada gecikme olmasın); bu bölümün cümleleri önce
     if (!window.VOICE_MP3) return;
-    const bn = typeof BOLUM_NO !== 'undefined' ? BOLUM_NO : 1, harf = { 3: 'b', 4: 'i', 5: 'v', 7: 'k', 8: 'c', 9: 'e', 10: 'z', 11: 's', 12:'q', 14:'uz', 15:'yn' }[bn] || '';
-    const baska = k => { if (ses8Komsu(k)) return harf === 'c' ? 0 : 1; if (ses9Aile(k)) return harf === 'e' ? 0 : 1; if (ses11Aile(k)) return harf === 's' ? 0 : 1; const m = /^(?:p|a|an)_([ybivfkcesq]|uz|yn)_/.exec(k); return m && m[1] !== harf ? 1 : 0; };
+    const bn = typeof BOLUM_NO !== 'undefined' ? BOLUM_NO : 1, harf = { 3: 'b', 4: 'i', 5: 'v', 7: 'k', 8: 'c', 9: 'e', 10: 'z', 11: 's', 12:'q', 14:'uz', 15:'yn', 16:'mt' }[bn] || '';
+    const baska = k => { if (ses8Komsu(k)) return harf === 'c' ? 0 : 1; if (ses9Aile(k)) return harf === 'e' ? 0 : 1; if (ses11Aile(k)) return harf === 's' ? 0 : 1; const m = /^(?:p|a|an)_([ybivfkcesq]|uz|yn|mt)_/.exec(k); return m && m[1] !== harf ? 1 : 0; };
     // Diğer rüyalar sayfa yenilenerek açılır: onların PCM kayıtlarını bu oturumda
     // çözmek gereksiz iş ve bellektir. Beklenmeyen bir söz yine istenince çözülür.
     const ks = Object.keys(LINES).filter(k => VOICE_MP3[k] && !baska(k));
@@ -889,6 +1010,8 @@ const SES = (() => {
   // B15 (Babaannemin Yün Ülkesi): her cümle oyun başına bir kez; uyku/giriş/sabah sahne cümlesi
   for (const k of Object.keys(LINES)) if (/^(?:p|a)_yn_/.test(k)) SES_TEK[k] = 1;
   Object.assign(SES_SAHNE, { p_yn_uyku:1, p_yn_giris:1, p_yn_sabah:1, p_yn_final_uyku:1, p_yn_final_sevgi:1 });
+  for (const k of Object.keys(LINES)) if (/^(?:p|a)_mt_/.test(k) && !/^p_mt_(?:ov[1-5]|bir|iki|uc|gul|corap_kay)$/.test(k)) SES_TEK[k] = 1;
+  Object.assign(SES_SAHNE, { p_mt_uyku:1, p_mt_giris:1, a_mt_final1:1, p_mt_sevgi:1, p_mt_afiyet:1 });
   const SES_KURTAR = ['p_kurtar', 'p_kurtar1', 'p_kurtar2', 'p_kurtar3', 'p_kurtar4'], sesKurtarGec = [];
   const sesB3 = () => typeof BOLUM_NO !== 'undefined' && BOLUM_NO === 3;
   function soyle(k, ops) {
@@ -910,6 +1033,7 @@ const SES = (() => {
       else if (k === 'p_y_giris' || k === 'p_uyan') k = 'p_yn_giris';
       else if (/^p_dost/.test(k) || k === 'p_yol') return;
     }
+    if (typeof BOLUM_NO !== 'undefined' && BOLUM_NO === 16 && /^p_(?:dost|aferin)/.test(k)) return;
     if(typeof BOLUM_NO!=='undefined' && BOLUM_NO===12) {
       if (/^a_(y_|b_|i_|v_|f_|k_|c_|e_|s_)?final1$/.test(k)) k='a_q_final1';
       else if (/^a_(y_|b_|i_|v_|f_|k_|c_|e_|s_)?final[23]$/.test(k)) return;
@@ -1705,6 +1829,7 @@ const SES = (() => {
     setTimeout(bekle, 3000);
   };
   OLAY.on('durum', sesSecimBasla);
+  OLAY.on('rafaDonus', () => { sesSecimN = 0; sesSecimBasla('baslik'); });   // rüya çerçevesi kapandı, raf yenilenmeden geri geldi: soru bir kez daha
   setTimeout(() => sesSecimBasla(typeof DURUM !== 'undefined' ? DURUM : ''), 1500);   // 'durum' olayı kaçmışsa
   let sesHazir = false;
   OLAY.on('durum', d => {

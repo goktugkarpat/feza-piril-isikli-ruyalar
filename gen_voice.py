@@ -6,6 +6,7 @@ Run:    python3 gen_voice.py            only new/changed lines are recorded; the
         python3 gen_voice.py --bolum14  only new space and five companion prompts -> sesler14.js; old banks untouched
         python3 gen_voice.py --hepsi    record everything again
         python3 gen_voice.py --bolum15  only Bölüm 15 (Babaannemin Yün Ülkesi) lines (p_yn_ / a_yn_) -> sesler15.js
+        python3 gen_voice.py --bolum16  only Bölüm 16 (Babaannemin Mutfağı) lines (p_mt_ / a_mt_) -> sesler16.js
         python3 gen_voice.py --bolum12  only Bölüm 12 lines (p_q_ / an_q_ / a_q_) -> sesler12.js (sesler.js is not touched)
 
 Voice: tr-TR-EmelNeural (natural Turkish female). Key prefix chooses the delivery:
@@ -103,11 +104,16 @@ CACHE = os.path.join(ROOT, ".ses_onbellek")
 OUT = os.path.join(ROOT, "sesler.js")
 OUT14 = os.path.join(ROOT, "sesler14.js")
 OUT15 = os.path.join(ROOT, "sesler15.js")   # Bölüm 15 (Babaannemin Yün Ülkesi): p_yn_ Pırıl, a_yn_ anlatıcı; Babaanne konuşmaz
+OUT16 = os.path.join(ROOT, "sesler16.js")
 OUT12 = os.path.join(ROOT, "sesler12.js")   # Bölüm 12 cümleleri (p_q_ an_q_ a_q_): index.html sesler.js'ten sonra yükler
 
 
 def bolum15(key):
     return re.match(r"^(p|a)_yn_", key) is not None
+
+
+def bolum16(key):
+    return re.match(r"^(p|a)_mt_", key) is not None
 
 
 def bolum12(key):
@@ -264,13 +270,17 @@ async def record(key, text, sem):
 async def main():
     os.makedirs(CACHE, exist_ok=True)
     all_lines = load_lines()
-    only12 = "--bolum12" in sys.argv
-    only14 = "--bolum14" in sys.argv
-    only15 = "--bolum15" in sys.argv
-    onlyisil = "--isil" in sys.argv
-    if sum((only12, only14, only15)) > 1:
+    chapter_outputs = {
+        "--bolum12": (OUT12, lambda k: bolum12(k) and not bolum14(k)),
+        "--bolum14": (OUT14, bolum14),
+        "--bolum15": (OUT15, bolum15),
+        "--bolum16": (OUT16, bolum16),
+        "--isil": (OUT_ISIL, bolumisil),
+    }
+    selected = [entry for flag, entry in chapter_outputs.items() if flag in sys.argv]
+    if len(selected) > 1:
         sys.exit("Choose one chapter output at a time")
-    lines = {k: t for k, t in all_lines.items() if bolum15(k)} if only15 else {k: t for k, t in all_lines.items() if bolumisil(k)} if onlyisil else {k: t for k, t in all_lines.items() if bolum14(k)} if only14 else {k: t for k, t in all_lines.items() if bolum12(k) and not bolum14(k)} if only12 else all_lines
+    lines = {k: t for k, t in all_lines.items() if selected[0][1](k)} if selected else all_lines
     if "--hepsi" in sys.argv:
         for k, t in lines.items():
             if os.path.exists(cache_path(k, t)):
@@ -298,30 +308,18 @@ async def main():
     if missing:
         print("MISSING (existing voice bank preserved):", ", ".join(missing))
         sys.exit(1)
-    if onlyisil:
-        write_out(OUT_ISIL, mp3, dur, True)
+    if selected:
+        write_out(selected[0][0], mp3, dur, True)
         return
-    if only14:
-        write_out(OUT14, mp3, dur, True)
-        return
-    if only15:
-        write_out(OUT15, mp3, dur, True)
-        return
-    k12 = [k for k in mp3 if bolum12(k) and not bolum14(k)]
-    write_out(OUT12, {k: mp3[k] for k in k12}, {k: dur[k] for k in k12}, True)
-    if not only12:
-        k14 = [k for k in mp3 if bolum14(k)]
-        write_out(OUT14, {k: mp3[k] for k in k14}, {k: dur[k] for k in k14}, True)
-        k15 = [k for k in mp3 if bolum15(k)]
-        write_out(OUT15, {k: mp3[k] for k in k15}, {k: dur[k] for k in k15}, True)
-        kis = [k for k in mp3 if bolumisil(k)]
-        write_out(OUT_ISIL, {k: mp3[k] for k in kis}, {k: dur[k] for k in kis}, True)
-        rest = [k for k in mp3 if not bolumisil(k) and not bolum12(k) and not bolum14(k) and not bolum15(k)]
-        write_out(OUT, {k: mp3[k] for k in rest}, {k: dur[k] for k in rest}, False)
-        keep = {os.path.basename(cache_path(k, t)) for k, t in all_lines.items()}
-        for f in os.listdir(CACHE):  # drop recordings of lines that no longer exist and temp leftovers
-            if f.endswith(".mp3") and f not in keep:
-                remove_temp(os.path.join(CACHE, f))
+    for path, in_chapter in chapter_outputs.values():
+        chapter_keys = [k for k in mp3 if in_chapter(k)]
+        write_out(path, {k: mp3[k] for k in chapter_keys}, {k: dur[k] for k in chapter_keys}, True)
+    rest = [k for k in mp3 if not any(in_chapter(k) for _, in_chapter in chapter_outputs.values())]
+    write_out(OUT, {k: mp3[k] for k in rest}, {k: dur[k] for k in rest}, False)
+    keep = {os.path.basename(cache_path(k, t)) for k, t in all_lines.items()}
+    for f in os.listdir(CACHE):  # drop recordings of lines that no longer exist and temp leftovers
+        if f.endswith(".mp3") and f not in keep:
+            remove_temp(os.path.join(CACHE, f))
 
 
 def write_out(path, mp3, dur, part12):
@@ -332,6 +330,8 @@ def write_out(path, mp3, dur, part12):
                 f.write("// Feza ve Pırıl – Işıl (Bölüm 3 finali) anlatıcı sesleri; python3 gen_voice.py --isil.\n")
             elif path == OUT15:
                 f.write("// Feza ve Pırıl – Babaannemin Yün Ülkesi (Bölüm 15) sesleri; python3 gen_voice.py --bolum15. Babaanne konuşmaz.\n")
+            elif path == OUT16:
+                f.write("// Feza ve Pırıl – Babaannemin Mutfağı (Bölüm 16) sesleri; python3 gen_voice.py --bolum16. Babaanne konuşmaz.\n")
             elif path == OUT14:
                 f.write("// Feza ve Pırıl – Annemle Yıldız Yolculuğu ve kampüs kayığı ipucu; python3 gen_voice.py --bolum14.\n")
             else:

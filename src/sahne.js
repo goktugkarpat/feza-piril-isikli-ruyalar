@@ -1723,7 +1723,7 @@ function shGirisAcilis(tm, t, P) {
 function shFk(k) {
   try {
     const b = sh.fBolum || (typeof BOLUM_NO !== 'undefined' ? BOLUM_NO : 1);
-    if (b === 16) return k === 'a_final1' ? 'p_dost1' : k;
+    if (b === 16) return k === 'a_final1' ? 'a_mt_final1' : k;
     if (b === 15 && /^a_final[123]$/.test(k)) { const k15 = 'a_yn_final' + k.slice(-1); if (k === 'a_final1' || (typeof SES !== 'undefined' && SES.LINES && SES.LINES[k15]) || (window.VOICE_DUR && VOICE_DUR[k15])) return k15; return k; }   // Bölüm 15: yün rüyasının anlatımı (yoksa genel sabah cümleleri; Işık Ağacı cümlesi söylenmez)
     if (b === 14 && /^a_final[123]$/.test(k)) return k === 'a_final1' && !(typeof V14 !== 'undefined' && V14.reunited) ? 'a_uz_final1_dost' : 'a_uz_final' + k.slice(-1);
     if (b >= 2 && typeof SES !== 'undefined' && SES.LINES) { const k2 = (b === 12 ? 'a_q_' : b === 11 ? 'a_s_' : b === 9 ? 'a_e_' : b === 8 ? sh8Harf('a_') : b === 7 ? sh7Harf('a_') : b === 6 ? 'a_f_' : b === 5 ? 'a_v_' : b === 4 ? 'a_i_' : b === 3 ? 'a_b_' : 'a_y_') + k.slice(2); if (SES.LINES[k2] || (window.VOICE_DUR && VOICE_DUR[k2])) return k2; }
@@ -1740,7 +1740,8 @@ function shFinalPlan() {
   P.oda = P.dolu + 5.0;                      // ışık bir süre çiçek açar (müziğin doruğu), sonra sabah odası belirir
   if ((sh.fBolum || 1) === 4 || (sh.fBolum || 1) === 5 || shF6Hizli()) { P.isik = .35; P.dolu = P.isik + 1.8; P.oda = P.dolu + .35; }   // inci kutlaması dünyada tamamlandı; sabaha durmadan geç
   P.f6Hizli = shF6Hizli();
-  P.s2 = P.oda + 1.6;
+  if ((sh.fBolum || 1) === 16) P.s1 = P.oda + 0.45;   // kahvaltı anısı sabah odası görünürken anlatılır
+  P.s2 = (sh.fBolum || 1) === 16 ? Math.max(P.oda + 1.6, P.s1 + d1 + 0.3) : P.oda + 1.6;
   P.yak = P.s2 + Math.max(d2 * 0.45, 2.6);   // Feza peluş Pırıl'ı yanağına kaldırır, kamera iki yüze yaklaşır
   // Bölüm 3: anlatıcı "Pencereden bakmış ki..." derken pencerede gökkuşağı çizilir, kamera pencereye döner;
   // "göz kırpmış"ta yüzlere yaklaşılır
@@ -1755,7 +1756,8 @@ function shFinalPlan() {
 function shFinalGuncelle(dt) {
   const t = sh.t, P = sh.plan;
   const ses = (k, at) => { if (!sh.sesler[k] && t >= at) { sh.sesler[k] = 1; shSoyle(k); } };
-  if ((sh.fBolum || 1) !== 4 && (sh.fBolum || 1) !== 5 && !sh.plan.f6Hizli) { if ((sh.fBolum || 1) >= 6) sh.f6Ozet = 1; ses(shFk('a_final1'), P.s1); }   // deniz ve yanardağ son sözü dünyadaki kutlama içinde söylendi
+  if ((sh.fBolum || 1) === 16) ses(shFk('a_final1'), P.s1);
+  else if ((sh.fBolum || 1) !== 4 && (sh.fBolum || 1) !== 5 && !sh.plan.f6Hizli) { if ((sh.fBolum || 1) >= 6) sh.f6Ozet = 1; ses(shFk('a_final1'), P.s1); }   // deniz ve yanardağ son sözü dünyadaki kutlama içinde söylendi
   ses(shFk('a_final2'), P.s2); ses(shFk('a_final3'), P.s3);
   shAn('kutlama');
   shBir('kus0', P.isik + 0.6, 'sabahKus', 0); shBir('kus1', P.isik + 2.2, 'sabahKus', 1); shBir('kus2', P.dolu + 1.2, 'sabahKus', 2);   // ışık dolarken kuşlar
@@ -3386,7 +3388,7 @@ const SAHNE = {
     const bolum = opt.bolum || 1, kisa = opt.kisa === true || (bolum >= 2 && opt.kisa !== false);
     shBalonBirak();
     sh.dan = sh.mod === 'secim' || kisa; sh.kisa = kisa; sh.fon = bolum === 16 ? 'mutfak' : bolum === 15 ? 'yun' : bolum === 14 ? 'uzay' : bolum === 12 ? 'kampus' : bolum === 11 ? 'sato' : bolum === 9 ? 'ejderha' : bolum === 8 ? 'cadi' : bolum === 7 ? 'kar' : bolum === 6 ? 'senlik' : bolum === 5 ? 'volkan' : bolum === 4 ? 'deniz' : bolum === 1 ? 'orman' : bolum === 3 ? 'bulut' : 'gol'; sh.secBitti = null;
-    sh.tema = bolum === 16 ? 'mutfak' : bolum === 15 ? 'yun' : bolum === 14 ? 'uzay' : bolum === 12 ? 'kampus' : bolum === 11 ? 'sato' : bolum === 9 ? 'ejderha' : bolum === 8 ? 'cadi' : bolum === 7 ? 'kar' : bolum === 6 ? 'senlik' : bolum === 5 ? 'volkan' : bolum === 4 ? 'deniz' : bolum === 3 ? 'bulut' : bolum === 2 ? 'gol' : null; sh.uykuK = bolum === 16 ? 'p_yn_final_uyku' : bolum === 15 ? 'p_yn_uyku' : bolum === 14 ? 'p_uz_uyku' : bolum === 12 ? 'p_q_uyku' : bolum === 11 ? 'p_s_uyku' : bolum === 9 ? 'p_e_uyku' : bolum === 8 ? sh8Harf('p_') + 'uyku' : bolum === 7 ? sh7Harf('p_') + 'uyku' : bolum === 6 ? 'p_f_uyku' : bolum === 5 ? 'p_v_uyku' : bolum === 4 ? 'p_i_uyku' : bolum === 3 ? 'p_b_uyku' : 'p_y_uyku';
+    sh.tema = bolum === 16 ? 'mutfak' : bolum === 15 ? 'yun' : bolum === 14 ? 'uzay' : bolum === 12 ? 'kampus' : bolum === 11 ? 'sato' : bolum === 9 ? 'ejderha' : bolum === 8 ? 'cadi' : bolum === 7 ? 'kar' : bolum === 6 ? 'senlik' : bolum === 5 ? 'volkan' : bolum === 4 ? 'deniz' : bolum === 3 ? 'bulut' : bolum === 2 ? 'gol' : null; sh.uykuK = bolum === 16 ? 'p_mt_uyku' : bolum === 15 ? 'p_yn_uyku' : bolum === 14 ? 'p_uz_uyku' : bolum === 12 ? 'p_q_uyku' : bolum === 11 ? 'p_s_uyku' : bolum === 9 ? 'p_e_uyku' : bolum === 8 ? sh8Harf('p_') + 'uyku' : bolum === 7 ? sh7Harf('p_') + 'uyku' : bolum === 6 ? 'p_f_uyku' : bolum === 5 ? 'p_v_uyku' : bolum === 4 ? 'p_i_uyku' : bolum === 3 ? 'p_b_uyku' : 'p_y_uyku';
     shOlc(); sh.mod = 'giris'; sh.t = 0; sh.nefesFaz = 0;  sh.kirpK = 0; sh.kalkis = null; sh.bitti = bitince; sh.atla = -1; sh.sesler = {}; sh.nefesN = -1; sh.zz.length = 0; sh.tam = false;
     sh.anlar = {}; sh.parca.length = 0; sh.camOturdu = 0; sh.izlendi = 0;
     sh.gBolum = bolum; sh.atlanabilir = shDahaOnce(bolum);   // atla düğmesi: bu rüya daha önce oynandıysa (her bölümde)
