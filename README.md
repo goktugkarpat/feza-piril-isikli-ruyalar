@@ -69,6 +69,7 @@ Korkutucu hiçbir şey, kaybetmek yoktur. Feza okuma bilmediği için her şey P
 - **Sessiz açmak:** adresin sonuna `?sessiz` ekle. Altyazı için `?altyazi`.
 - **Doğrudan bir rüya açmak:** `?bolum=N` kullan. Açık rüyaların numaraları 1, 3, 4, 5, 7, 8, 9, 11, 12, 14, 15 ve 16. Açılışı da atlamak için `?sessiz&atla&bolum=5`.
 - **Kayıtları sıfırlamak:** rüya seçim ekranında sol üst köşeye 3 saniye basılı tut.
+- **Herkes için sıfırdan başlatmak:** `index.html`'deki `BELIRTEC` tarihini değiştir; güncellemeden sonraki ilk açılışta oyun kendi kayıtlarını bir kez siler ve ilk kez açılıyormuş gibi başlar (diğer oyunlara dokunmaz).
 - Bütün rüyalar baştan açıktır, kilit yoktur. Bitirilen rüyalar cihazda saklanır.
 - **Ses:** anlatım doğal bir Türkçe kadın sesiyle önceden kaydedildi.
 - **GitHub'a göndermek:** klasördeki `yayinla.command` dosyasına çift tıkla.
