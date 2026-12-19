@@ -78,4 +78,5 @@ Korkutucu hiçbir şey, kaybetmek yoktur. Feza okuma bilmediği için her şey P
 
 Bu oyun, Feza'nın babası **Göktuğ Karpat** (@goktugkarpat) ile yapay zekâ yardımcıları **Claude Code** (Anthropic), **Codex** (OpenAI) ve **Antigravity** (Google) birlikte çalışarak yapılmıştır.
 Tasarım ve kararlar ailenindir; kod, çizim ve seslendirme düzenlemeleri bu yardımcılarla birlikte yazılmıştır.
+GitHub'daki kayıtlarda bu yardımcılar ortak yazar olarak görünür: [Claude](https://github.com/claude) ve [Codex](https://github.com/codex).
 Oyun yalnızca Feza için, kâr amacı olmadan yapılmış bir aile projesidir.
