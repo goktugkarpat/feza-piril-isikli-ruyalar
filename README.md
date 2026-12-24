@@ -17,7 +17,9 @@ Korkutucu hiçbir şey, kaybetmek yoktur. Feza okuma bilmediği için her şey P
 
 | | |
 |---|---|
-| ![Işık Ormanı](ekran/isik_ormani.jpg) | ![İnci Denizi](ekran/inci_denizi.jpg) |
+| ![Işık Ormanı](ekran/isik_ormani.jpg) | ![Bulut Ülkesi](ekran/bulut_ulkesi.jpg) |
+
+![İnci Denizi](ekran/inci_denizi.jpg)
 
 4. **Uyuyan Yanardağ** — Işık bahçeleri canlanır, Anka yumurtası okşanarak uyanır, lav nehrinde kayıkla güvenli bir yolculuk yapılır.
 5. **Kuzey Işıkları** — Kar fenerleri, kardan adam, buzlu gölde kayma ve ren geyiğinin çektiği kızakla yolculuk.
@@ -27,7 +29,8 @@ Korkutucu hiçbir şey, kaybetmek yoktur. Feza okuma bilmediği için her şey P
 
 | | |
 |---|---|
-| ![Kuzey Işıkları](ekran/kuzey_isiklari.jpg) | ![Ay Işığı Şatosu](ekran/ay_isigi_satosu.jpg) |
+| ![Kuzey Işıkları](ekran/kuzey_isiklari.jpg) | ![Balkabağı Gecesi](ekran/balkabagi_gecesi.jpg) |
+| ![Pırıl'ın Ejderha Vadisi](ekran/ejderha_vadisi.jpg) | ![Ay Işığı Şatosu](ekran/ay_isigi_satosu.jpg) |
 
 9. **Annemle Sabancı'da Bir Gün** — Feza, annesi ve Pırıl kampüste sabahtan gün batımına gezer: scooter, uçurtma, fıskiyeler,
     kaplumbağalar, gölette kayık ve tepede piknik.
@@ -35,21 +38,25 @@ Korkutucu hiçbir şey, kaybetmek yoktur. Feza okuma bilmediği için her şey P
 11. **Babaannemin Yün Ülkesi** — Feza, Babaanne ve halasının köpeği Bilbo yünden bir ülkede gezer: yumağı itip köprü örer, kuzuları okşar, Bilbo'yla yumak oynar, Babaanne Feza'ya yelek örer, kurdeleden kayıp bere balonla uçarlar; rüya battaniyenin altında sarılarak biter.
 12. **Babaannemin Mutfağı** — Birlikte köfte yuvarlayın, hamuru açıp pişilere şekil verin ve terasta kahvaltı sofrasını kurun. En yeni rüya rafın başındadır.
 
-![Annemle Yıldız Yolculuğu: Ay'da](ekran/yildiz_yolculugu.jpg)
+| | |
+|---|---|
+| ![Babaannemin Yün Ülkesi](ekran/yun_ulkesi.jpg) | ![Babaannemin Mutfağı](ekran/mutfak.jpg) |
+| ![Annemle Yıldız Yolculuğu: Ay'da](ekran/yildiz_yolculugu.jpg) | |
 
 **Pofuduklar**, ormanın ışığını karınlarında taşıyan tüylü dostlardır. Üstlerine zıplayınca hapşırıp uyanırlar ve Feza'nın peşine takılırlar.
 
 ## Nasıl açılır
 
 - **İnternette:** https://goktugkarpat.github.io/feza-piril-isikli-ruyalar/
-- **iPad'de uygulama gibi:**
+- **iPad'de uygulama gibi (önerilen):**
   1. iPad'de **Safari**'yi aç ve yukarıdaki adrese git.
-  2. Üstteki **Paylaş** düğmesine dokun (kutudan çıkan ok).
+  2. **Paylaş** düğmesine dokun (kutudan yukarı çıkan ok).
   3. Listeden **Ana Ekrana Ekle**'yi seç, sonra **Ekle**'ye dokun.
-  4. Ana ekranda oyunun simgesi belirir; ona dokununca oyun tam ekran açılır.
-  5. İlk açılışta internet gerekir; sonra internetsiz de açılabilir. iPad'de internetsiz kullanım henüz denenmedi.
-- **Bilgisayarda:** oyun klasöründe `python -m http.server 8000` çalıştırıp tarayıcıda http://localhost:8000/ adresini aç.
-  `index.html` dosyasına çift tıklayınca da Chrome'da açılır (internetsiz kopya bu yolla kurulmaz).
+  4. Ana ekrandaki simgeye dokununca oyun tam ekran, uygulama gibi açılır.
+  5. İlk açılışta internet gerekir; dosyalar indikten sonra internetsiz de açılır (iPad'de bu henüz denenmedi).
+- **Bilgisayarda:** klasördeki `index.html` dosyasına çift tıkla. Kurulum gerekmez.
+- **Sessiz açma:** adresin sonuna `?sessiz` ekle.
+- **Yeni sürüm gelince:** internet varken oyunu kapatıp yeniden aç; kendiliğinden güncellenir.
 
 ## Nasıl oynanır
 
@@ -66,7 +73,7 @@ Korkutucu hiçbir şey, kaybetmek yoktur. Feza okuma bilmediği için her şey P
 
 ## Ebeveyn için notlar
 
-- **Sessiz açmak:** adresin sonuna `?sessiz` ekle. Altyazı için `?altyazi`.
+- **Altyazı:** adresin sonuna `?altyazi` ekle.
 - **Doğrudan bir rüya açmak:** `?bolum=N` kullan. Açık rüyaların numaraları 1, 3, 4, 5, 7, 8, 9, 11, 12, 14, 15 ve 16. Açılışı da atlamak için `?sessiz&atla&bolum=5`.
 - **Kayıtları sıfırlamak:** rüya seçim ekranında sol üst köşeye 3 saniye basılı tut.
 - **Herkes için sıfırdan başlatmak:** `index.html`'deki `BELIRTEC` tarihini değiştir; güncellemeden sonraki ilk açılışta oyun kendi kayıtlarını bir kez siler ve ilk kez açılıyormuş gibi başlar (diğer oyunlara dokunmaz).
